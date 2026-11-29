@@ -62,6 +62,8 @@ export default function GlobalScrollReveal() {
 
       targets.forEach((el, i) => {
         if (el.classList.contains('gs-init')) return;
+        // Sections that run their own scroll choreography opt out.
+        if (el.closest('[data-no-reveal]')) return;
         el.classList.add('gs-init');
         const siblings = el.parentElement?.children;
         const idx = siblings ? Array.from(siblings).indexOf(el) : i;
