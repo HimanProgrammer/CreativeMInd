@@ -10,7 +10,7 @@ const WHITE = new THREE.Color('#ffffff');
 
 const R = 10;                // tunnel radius
 const LEN = 120;             // tunnel length
-const CARD_W = 3.0, CARD_H = 1.88, GAP = 0.22;
+const CARD_W = 3.0, CARD_H = 2.35, GAP = 0.24;
 const FLOOR_Y = -R * 0.62;   // floor cuts the bottom of the circle
 
 // gentle S-bend so the tunnel curves away like the reference
@@ -41,17 +41,16 @@ export function createWorkScene(canvas, { mobile = false, featured = [], onReady
   const atlasTex = loader.load('/assets/imgs/home1/work-atlas.webp', () => onReady?.());
   atlasTex.colorSpace = THREE.SRGBColorSpace;
   atlasTex.anisotropy = 4;
-  // Cards lie landscape along the tunnel: image width runs down the tunnel (z),
+  // Cards lie upright along the tunnel at each graphic's real proportions: width runs down the tunnel (z),
   // image height runs around the curve, and "up" always points away from the
   // floor, so every picture reads upright and un-mirrored from inside.
   const circ = 2 * Math.PI * R;
   const perRing = Math.floor(circ / (CARD_H + GAP));
   const dAng = (2 * Math.PI) / perRing;
-  const cols = Math.floor(LEN / (CARD_W + GAP));
   const verts = [], uvs = [], idx = [], shade = [];
   const slots = []; // wall positions featured cards can lift from
   let n = 0, cell = 0;
-  const cw = ATLAS.cellW / ATLAS.w, ch = ATLAS.cellH / ATLAS.h;
+  const ITEMS = ATLAS.items; // [u, v, uw, vh, aspect] — each graphic uncropped
   const f = new THREE.Vector3(), U = new THREE.Vector3(), Rv = new THREE.Vector3();
   for (let k = 0; k < perRing; k++) {
     const a = k * dAng + Math.PI / 2 + dAng / 2; // start beside the ceiling line
@@ -61,18 +60,19 @@ export function createWorkScene(canvas, { mobile = false, featured = [], onReady
     U.set(-Math.sin(a), Math.cos(a), 0);            // around the curve…
     if (U.y < 0) U.negate();                         // …pointing up the wall
     Rv.crossVectors(f, U);                           // image right = ±z, never mirrored
-    const off = (k % 2) * (CARD_W + GAP) * 0.5;
-    for (let r = 0; r < cols; r++) {
-      const z = -r * (CARD_W + GAP) - off;
-      const c = (cell++ * 37 + k * 11) % ATLAS.count;
-      const u0 = (c % ATLAS.cols) * cw, v0 = 1 - (Math.floor(c / ATLAS.cols) + 1) * ch;
-      const hw = CARD_W / 2, hh = CARD_H / 2;
-      const cx = Math.cos(a) * R + bendX(z), cy = y0 + bendY(z);
+    // each row runs down the tunnel; every card keeps its graphic's real aspect
+    let z = -((k * 0.37) % 1) * CARD_W;
+    while (z > -LEN) {
+      const it = ITEMS[(cell++ * 37 + k * 11) % ITEMS.length];
+      const [u0, v0, uw, vh, aspect] = it;
+      const hh = CARD_H / 2, hw = (CARD_H * aspect) / 2;
+      const zc = z - hw;
+      const cx = Math.cos(a) * R + bendX(zc), cy = y0 + bendY(zc);
       const corners = [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]];
-      const uvc = [[u0, v0], [u0 + cw, v0], [u0 + cw, v0 + ch], [u0, v0 + ch]];
+      const uvc = [[u0, v0], [u0 + uw, v0], [u0 + uw, v0 + vh], [u0, v0 + vh]];
       corners.forEach(([sx, sy], i) => {
         // follow the bend along the card's length so it hugs the tunnel
-        const zz = z + Rv.z * sx;
+        const zz = zc + Rv.z * sx;
         verts.push(Math.cos(a) * R + bendX(zz) + U.x * sy, y0 + bendY(zz) + U.y * sy, zz);
         uvs.push(...uvc[i]);
         // slightly dim cards near the ceiling for depth
@@ -80,7 +80,8 @@ export function createWorkScene(canvas, { mobile = false, featured = [], onReady
       });
       idx.push(n, n + 1, n + 2, n, n + 2, n + 3);
       n += 4;
-      if (r > 3 && r < 12 && (a > Math.PI * 0.75 && a < Math.PI * 1.1)) slots.push({ a, z, cx, cy });
+      if (zc < -8 && zc > -26 && (a > Math.PI * 0.75 && a < Math.PI * 1.1)) slots.push({ a, z: zc, cx, cy });
+      z -= hw * 2 + GAP;
     }
   }
   const wallGeo = new THREE.BufferGeometry();
