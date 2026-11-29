@@ -1,0 +1,222 @@
+// Three.js "card tunnel" for the /home1 work section.
+// A curved tunnel lined with Creative Mind's real design work. The camera
+// flies in, looks down on a spotlit floor, then featured projects lift off the
+// wall one at a time. Background/fog: brand navy #001140; light: white.
+import * as THREE from 'three';
+import ATLAS from './atlas.json';
+
+const NAVY = new THREE.Color('#001140');
+const WHITE = new THREE.Color('#ffffff');
+
+const R = 8.5;               // tunnel radius
+const LEN = 120;             // tunnel length
+const CARD_W = 2.15, CARD_H = 1.34, GAP = 0.2;
+const FLOOR_Y = -R * 0.62;   // floor cuts the bottom of the circle
+
+// gentle S-bend so the tunnel curves away like the reference
+const bendX = (z) => Math.sin(z * 0.028) * 7 - Math.sin(0) * 7;
+const bendY = (z) => Math.sin(z * 0.017 + 0.6) * 1.2;
+
+function radialTexture(stops) {
+  const c = document.createElement('canvas'); c.width = c.height = 512;
+  const g = c.getContext('2d');
+  const grd = g.createRadialGradient(256, 256, 0, 256, 256, 256);
+  stops.forEach(([o, col]) => grd.addColorStop(o, col));
+  g.fillStyle = grd; g.fillRect(0, 0, 512, 512);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+export function createWorkScene(canvas, { mobile = false, featured = [], onReady } = {}) {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, mobile ? 1.5 : 1.75));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+  const scene = new THREE.Scene();
+  scene.background = NAVY.clone();
+  scene.fog = new THREE.Fog(NAVY.clone(), 18, 70);
+  const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 200);
+  const loader = new THREE.TextureLoader();
+
+  // ── Wall of cards: one merged mesh, one texture (atlas) → one draw call ──
+  const atlasTex = loader.load('/assets/imgs/home1/work-atlas.webp', () => onReady?.());
+  atlasTex.colorSpace = THREE.SRGBColorSpace;
+  atlasTex.anisotropy = 4;
+  const circ = 2 * Math.PI * R;
+  const perRing = Math.floor(circ / (CARD_W + GAP));
+  const dAng = (2 * Math.PI) / perRing;
+  const rings = Math.floor(LEN / (CARD_H + GAP));
+  const verts = [], uvs = [], idx = [], shade = [];
+  const slots = []; // wall positions featured cards can lift from
+  let n = 0, cell = 0;
+  const cw = ATLAS.cellW / ATLAS.w, ch = ATLAS.cellH / ATLAS.h;
+  for (let r = 0; r < rings; r++) {
+    const z = -r * (CARD_H + GAP);
+    const off = (r % 2) * dAng * 0.5;
+    for (let k = 0; k < perRing; k++) {
+      const a = k * dAng + off;
+      const y0 = Math.sin(a) * R;
+      if (y0 < FLOOR_Y + 0.9) continue; // leave the floor open
+      const c = (cell++ * 37 + r * 11) % ATLAS.count;
+      const u0 = (c % ATLAS.cols) * cw, v0 = 1 - (Math.floor(c / ATLAS.cols) + 1) * ch;
+      const hw = CARD_W / 2, hh = CARD_H / 2;
+      // card spans along the circle (tangent) and along z
+      const t = new THREE.Vector3(-Math.sin(a), Math.cos(a), 0);
+      const cx = Math.cos(a) * R + bendX(z), cy = y0 + bendY(z);
+      const corners = [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]];
+      const uvc = [[u0, v0], [u0 + cw, v0], [u0 + cw, v0 + ch], [u0, v0 + ch]];
+      corners.forEach(([s, d], i) => {
+        verts.push(cx + t.x * s, cy + t.y * s, z + d);
+        uvs.push(...uvc[i]);
+        // slightly dim cards near the ceiling for depth
+        shade.push(...Array(3).fill(0.72 + 0.28 * Math.max(0, Math.cos(a - Math.PI))));
+      });
+      idx.push(n, n + 1, n + 2, n, n + 2, n + 3);
+      n += 4;
+      if (r > 8 && r < 40 && (a > Math.PI * 0.75 && a < Math.PI * 1.1)) slots.push({ a, z, cx, cy });
+    }
+  }
+  const wallGeo = new THREE.BufferGeometry();
+  wallGeo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+  wallGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  wallGeo.setAttribute('color', new THREE.Float32BufferAttribute(shade, 3));
+  wallGeo.setIndex(idx);
+  const wall = new THREE.Mesh(wallGeo, new THREE.MeshBasicMaterial({ map: atlasTex, vertexColors: true, side: THREE.DoubleSide }));
+  scene.add(wall);
+
+  // ── Spotlit floor with the Creative Mind mark at its centre ───────────────
+  const SPOT_Z = -22;
+  const floorTex = radialTexture([[0, '#ffffff'], [0.25, 'rgba(255,255,255,0.75)'], [0.6, 'rgba(255,255,255,0.12)'], [1, 'rgba(255,255,255,0)']]);
+  const floorBase = new THREE.Mesh(new THREE.PlaneGeometry(40, LEN + 20), new THREE.MeshBasicMaterial({ color: NAVY }));
+  floorBase.rotation.x = -Math.PI / 2;
+  floorBase.position.set(0, FLOOR_Y + bendY(SPOT_Z), -LEN / 2);
+  scene.add(floorBase);
+  const spot = new THREE.Mesh(new THREE.CircleGeometry(9, 64), new THREE.MeshBasicMaterial({ map: floorTex, transparent: true, depthWrite: false }));
+  spot.rotation.x = -Math.PI / 2;
+  spot.position.set(bendX(SPOT_Z), FLOOR_Y + bendY(SPOT_Z) + 0.01, SPOT_Z);
+  scene.add(spot);
+  const markTex = loader.load('/assets/imgs/home1/cm-mark.png');
+  markTex.colorSpace = THREE.SRGBColorSpace;
+  const markMat = new THREE.MeshBasicMaterial({ map: markTex, transparent: true, depthWrite: false, color: NAVY });
+  const mark = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.4 * (326 / 305)), markMat);
+  mark.rotation.x = -Math.PI / 2;
+  mark.position.set(spot.position.x, spot.position.y + 0.02, SPOT_Z);
+  scene.add(mark);
+
+  // ── Featured projects that lift off the wall ──────────────────────────────
+  const feats = featured.map((f, i) => {
+    const tex = loader.load(f.img);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
+    const h = 1.34, w = h * (f.aspect || 1.6);
+    const mesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(w, h),
+      new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, transparent: true, fog: false })
+    );
+    const slot = slots[Math.floor(((i + 0.5) / featured.length) * slots.length)] || { a: Math.PI, z: -20, cx: -R, cy: 0 };
+    mesh.userData = { slot, w, h };
+    mesh.visible = false;
+    scene.add(mesh);
+    return mesh;
+  });
+
+  // ── Camera choreography ───────────────────────────────────────────────────
+  // keyframes: [progress, camPos, lookAt]
+  const P = (x, y, z) => new THREE.Vector3(x, y, z);
+  const centre = (z, dy = 0) => P(bendX(z), bendY(z) + dy, z);
+  const keys = [
+    [0.0, P(-16, 6, 34), centre(-30, 0)],             // outside, tunnel mouth in view
+    [0.16, P(-4, 2.5, 10), centre(-34, 0)],
+    [0.3, centre(-8, 3.8), centre(-34, -1)],          // inside
+    [0.42, centre(-11, 3.6), centre(-24, FLOOR_Y + 0.5)], // look down on the spotlight
+    [0.52, centre(-12, 0.4), centre(-40, 0.2)],       // eye level, ready for features
+    [1.0, centre(-26, 0.4), centre(-60, 0.2)],
+  ];
+  const tmpP = new THREE.Vector3(), tmpL = new THREE.Vector3();
+  const ease = (x) => x * x * (3 - 2 * x);
+  function camAt(p) {
+    let i = 0;
+    while (i < keys.length - 2 && p > keys[i + 1][0]) i++;
+    const [p0, a0, l0] = keys[i], [p1, a1, l1] = keys[i + 1];
+    const t = ease(THREE.MathUtils.clamp((p - p0) / (p1 - p0), 0, 1));
+    tmpP.lerpVectors(a0, a1, t); tmpL.lerpVectors(l0, l1, t);
+  }
+
+  const FEAT_START = 0.52;
+  let target = 0, current = 0, mx = 0, my = 0, pmx = 0, pmy = 0;
+  const look = new THREE.Vector3();
+
+  function resize() {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.fov = w / h < 0.8 ? 72 : 55;
+    camera.updateProjectionMatrix();
+  }
+  resize();
+
+  const clock = new THREE.Clock();
+  const fwd = new THREE.Vector3(), right = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+  let raf = 0, running = true;
+  function frame() {
+    if (!running) return;
+    raf = requestAnimationFrame(frame);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    const t = clock.elapsedTime;
+    current += (target - current) * Math.min(1, dt * 5);
+    pmx += (mx - pmx) * dt * 2; pmy += (my - pmy) * dt * 2;
+    camAt(current);
+    camera.position.copy(tmpP).add(P(pmx * 0.4, pmy * 0.25, 0));
+    look.copy(tmpL).add(P(pmx * 1.2, pmy * 0.6, 0));
+    camera.lookAt(look);
+
+    // featured card choreography
+    const fp = (current - FEAT_START) / (1 - FEAT_START);
+    camera.getWorldDirection(fwd);
+    right.crossVectors(fwd, up).normalize();
+    feats.forEach((m, i) => {
+      const local = fp * feats.length - i; // 0..1 is this card's window
+      const last = i === feats.length - 1;
+      const lift = THREE.MathUtils.clamp(Math.min(local / 0.22, last ? 1 : (1 - local) / 0.18), 0, 1);
+      if (lift <= 0.001) { m.visible = false; return; }
+      m.visible = true;
+      const k = ease(Math.min(1, lift));
+      const { slot } = m.userData;
+      // on-wall pose
+      const wallPos = P(slot.cx, slot.cy, slot.z);
+      const wallQ = new THREE.Quaternion().setFromRotationMatrix(
+        new THREE.Matrix4().lookAt(wallPos, P(bendX(slot.z), bendY(slot.z), slot.z), up)
+      ).multiply(new THREE.Quaternion().setFromAxisAngle(P(0, 0, 1), 0));
+      // presented pose: in front of camera, left of centre on desktop
+      const dist = mobile ? 3.9 : 4.2;
+      const side = mobile ? 0 : -1.05;
+      const lifted = camera.position.clone().addScaledVector(fwd, dist).addScaledVector(right, side).add(P(0, mobile ? 0.55 : 0.15, 0));
+      const liftQ = camera.quaternion.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, mobile ? 0 : 0.18, 0)));
+      m.position.lerpVectors(wallPos, lifted, k);
+      m.quaternion.slerpQuaternions(wallQ, liftQ, k);
+      const s = mobile ? 1.05 : 1.45;
+      m.scale.setScalar(THREE.MathUtils.lerp(1, s, k));
+      m.position.y += Math.sin(t * 1.2 + i) * 0.03 * k;
+      m.material.opacity = Math.min(1, lift * 3);
+    });
+
+    mark.material.opacity = 0.9;
+    renderer.render(scene, camera);
+  }
+  frame();
+
+  return {
+    setProgress(v) { target = THREE.MathUtils.clamp(v, 0, 1); },
+    setPointer(x, y) { mx = x; my = y; },
+    resize,
+    pause() { running = false; cancelAnimationFrame(raf); },
+    resume() { if (!running) { running = true; clock.getDelta(); frame(); } },
+    dispose() {
+      running = false; cancelAnimationFrame(raf);
+      scene.traverse((o) => {
+        if (o.geometry) o.geometry.dispose();
+        if (o.material) { o.material.map?.dispose(); o.material.dispose(); }
+      });
+      renderer.dispose();
+    },
+  };
+}

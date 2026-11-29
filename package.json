@@ -32,7 +32,8 @@
     "react-dom": "18.2.0",
     "recharts": "^3.8.1",
     "sharp": "^0.34.5",
-    "swiper": "^8.4.7"
+    "swiper": "^8.4.7",
+    "three": "^0.170.0"
   },
   "devDependencies": {
     "rimraf": "^6.1.3"
