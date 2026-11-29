@@ -7,7 +7,9 @@ const FEATURED = [
   { img: '/assets/imgs/branding/teemaa-packaging.webp', aspect: 1200 / 810, title: 'Teemaa', category: 'Packaging Design', href: '/service-branding' },
   { img: '/assets/imgs/branding/lope-bottle.webp', aspect: 1, title: 'Lope', category: 'Product Branding', href: '/service-branding' },
   { img: '/assets/imgs/branding/beyond-aesthetics.webp', aspect: 1200 / 901, title: 'Beyond Aesthetics', category: 'Web Design', href: '/service-web-development' },
+  { img: '/assets/imgs/branding/yumi-poster.webp', aspect: 1200 / 800, title: 'Yumi', category: 'Poster Design', href: '/service-branding' },
   { img: '/assets/imgs/roll/cm-01.webp', aspect: 960 / 544, title: 'Festival Campaign', category: 'Social Media', href: '/service-social-media' },
+  { img: '/assets/imgs/branding/pragmatica-type.webp', aspect: 1, title: 'Pragmatica', category: 'Typography', href: '/service-ui-ux-design' },
   { img: '/assets/imgs/branding/notreal-stationery.webp', aspect: 1200 / 675, title: 'Notreal', category: 'Stationery', href: '/service-branding' },
 ];
 
@@ -16,7 +18,7 @@ const INTRO = [
   { from: 0.2, to: 0.32, n: '02', title: ['Every card is', 'real work.'], sub: 'Designed for real brands, campaigns and launches.' },
   { from: 0.38, to: 0.47, n: '03', title: ['Pull one', 'off the wall.'], sub: 'Keep scrolling — each project lifts out so you can look closer.' },
 ];
-const FEAT_START = 0.52;
+const FEAT_START = 0.52; // keep in sync with WorkScene.js
 const FADE = 0.05;
 const alphaIn = (p, from, to) => {
   if (p < from - FADE || p > to + FADE) return 0;
@@ -78,7 +80,7 @@ export default function Home1Work() {
   const fp = (p - FEAT_START) / (1 - FEAT_START);
   const active = fp < 0 ? -1 : Math.min(FEATURED.length - 1, Math.floor(fp * FEATURED.length));
   const local = fp * FEATURED.length - active;
-  const featAlpha = active < 0 ? 0 : Math.max(0, Math.min(1, local / 0.15, active === FEATURED.length - 1 ? 1 : (1 - local) / 0.12));
+  const featAlpha = active < 0 ? 0 : Math.max(0, Math.min(1, active === 0 ? local / 0.12 : (local + 0.04) / 0.14, active === FEATURED.length - 1 ? 1 : (1.02 - local) / 0.12));
   const listAlpha = Math.max(0, Math.min(1, (p - FEAT_START + 0.02) / 0.04));
   const cur = FEATURED[Math.max(0, active)];
 

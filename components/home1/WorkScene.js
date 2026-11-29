@@ -8,9 +8,9 @@ import ATLAS from './atlas.json';
 const NAVY = new THREE.Color('#001140');
 const WHITE = new THREE.Color('#ffffff');
 
-const R = 8.5;               // tunnel radius
+const R = 10;                // tunnel radius
 const LEN = 120;             // tunnel length
-const CARD_W = 2.15, CARD_H = 1.34, GAP = 0.2;
+const CARD_W = 3.0, CARD_H = 1.88, GAP = 0.22;
 const FLOOR_Y = -R * 0.62;   // floor cuts the bottom of the circle
 
 // gentle S-bend so the tunnel curves away like the reference
@@ -33,7 +33,7 @@ export function createWorkScene(canvas, { mobile = false, featured = [], onReady
 
   const scene = new THREE.Scene();
   scene.background = NAVY.clone();
-  scene.fog = new THREE.Fog(NAVY.clone(), 18, 70);
+  scene.fog = new THREE.Fog(NAVY.clone(), 22, 90);
   const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 200);
   const loader = new THREE.TextureLoader();
 
@@ -72,7 +72,7 @@ export function createWorkScene(canvas, { mobile = false, featured = [], onReady
       });
       idx.push(n, n + 1, n + 2, n, n + 2, n + 3);
       n += 4;
-      if (r > 8 && r < 40 && (a > Math.PI * 0.75 && a < Math.PI * 1.1)) slots.push({ a, z, cx, cy });
+      if (r > 7 && r < 22 && (a > Math.PI * 0.72 && a < Math.PI * 1.12)) slots.push({ a, z, cx, cy });
     }
   }
   const wallGeo = new THREE.BufferGeometry();
@@ -85,19 +85,19 @@ export function createWorkScene(canvas, { mobile = false, featured = [], onReady
 
   // ── Spotlit floor with the Creative Mind mark at its centre ───────────────
   const SPOT_Z = -22;
-  const floorTex = radialTexture([[0, '#ffffff'], [0.25, 'rgba(255,255,255,0.75)'], [0.6, 'rgba(255,255,255,0.12)'], [1, 'rgba(255,255,255,0)']]);
+  const floorTex = radialTexture([[0, '#ffffff'], [0.3, 'rgba(255,255,255,0.85)'], [0.65, 'rgba(255,255,255,0.25)'], [1, 'rgba(255,255,255,0)']]);
   const floorBase = new THREE.Mesh(new THREE.PlaneGeometry(40, LEN + 20), new THREE.MeshBasicMaterial({ color: NAVY }));
   floorBase.rotation.x = -Math.PI / 2;
   floorBase.position.set(0, FLOOR_Y + bendY(SPOT_Z), -LEN / 2);
   scene.add(floorBase);
-  const spot = new THREE.Mesh(new THREE.CircleGeometry(9, 64), new THREE.MeshBasicMaterial({ map: floorTex, transparent: true, depthWrite: false }));
+  const spot = new THREE.Mesh(new THREE.CircleGeometry(13, 64), new THREE.MeshBasicMaterial({ map: floorTex, transparent: true, depthWrite: false }));
   spot.rotation.x = -Math.PI / 2;
   spot.position.set(bendX(SPOT_Z), FLOOR_Y + bendY(SPOT_Z) + 0.01, SPOT_Z);
   scene.add(spot);
   const markTex = loader.load('/assets/imgs/home1/cm-mark.png');
   markTex.colorSpace = THREE.SRGBColorSpace;
   const markMat = new THREE.MeshBasicMaterial({ map: markTex, transparent: true, depthWrite: false, color: NAVY });
-  const mark = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.4 * (326 / 305)), markMat);
+  const mark = new THREE.Mesh(new THREE.PlaneGeometry(3, 3 * (326 / 305)), markMat);
   mark.rotation.x = -Math.PI / 2;
   mark.position.set(spot.position.x, spot.position.y + 0.02, SPOT_Z);
   scene.add(mark);
@@ -107,7 +107,7 @@ export function createWorkScene(canvas, { mobile = false, featured = [], onReady
     const tex = loader.load(f.img);
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = 8;
-    const h = 1.34, w = h * (f.aspect || 1.6);
+    const h = CARD_H, w = h * (f.aspect || 1.6);
     const mesh = new THREE.Mesh(
       new THREE.PlaneGeometry(w, h),
       new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, transparent: true, fog: false })
@@ -124,10 +124,10 @@ export function createWorkScene(canvas, { mobile = false, featured = [], onReady
   const P = (x, y, z) => new THREE.Vector3(x, y, z);
   const centre = (z, dy = 0) => P(bendX(z), bendY(z) + dy, z);
   const keys = [
-    [0.0, P(-16, 6, 34), centre(-30, 0)],             // outside, tunnel mouth in view
-    [0.16, P(-4, 2.5, 10), centre(-34, 0)],
+    [0.0, P(-14, 5, 24), centre(-30, 0)],             // outside, tunnel mouth in view
+    [0.16, P(-3, 2.5, 8), centre(-34, 0)],
     [0.3, centre(-8, 3.8), centre(-34, -1)],          // inside
-    [0.42, centre(-11, 3.6), centre(-24, FLOOR_Y + 0.5)], // look down on the spotlight
+    [0.42, centre(-10, 4.2), centre(-23, FLOOR_Y + 0.5)], // look down on the spotlight
     [0.52, centre(-12, 0.4), centre(-40, 0.2)],       // eye level, ready for features
     [1.0, centre(-26, 0.4), centre(-60, 0.2)],
   ];
@@ -174,9 +174,11 @@ export function createWorkScene(canvas, { mobile = false, featured = [], onReady
     camera.getWorldDirection(fwd);
     right.crossVectors(fwd, up).normalize();
     feats.forEach((m, i) => {
-      const local = fp * feats.length - i; // 0..1 is this card's window
+      // windows overlap: the next card rises while this one returns
+      const local = fp * feats.length - i;
       const last = i === feats.length - 1;
-      const lift = THREE.MathUtils.clamp(Math.min(local / 0.22, last ? 1 : (1 - local) / 0.18), 0, 1);
+      const first = i === 0;
+      const lift = THREE.MathUtils.clamp(Math.min(first ? local / 0.2 + 0.0 : (local + 0.18) / 0.3, last ? 1 : (1.12 - local) / 0.3), 0, 1);
       if (lift <= 0.001) { m.visible = false; return; }
       m.visible = true;
       const k = ease(Math.min(1, lift));
@@ -187,13 +189,13 @@ export function createWorkScene(canvas, { mobile = false, featured = [], onReady
         new THREE.Matrix4().lookAt(wallPos, P(bendX(slot.z), bendY(slot.z), slot.z), up)
       ).multiply(new THREE.Quaternion().setFromAxisAngle(P(0, 0, 1), 0));
       // presented pose: in front of camera, left of centre on desktop
-      const dist = mobile ? 3.9 : 4.2;
-      const side = mobile ? 0 : -1.05;
+      const dist = mobile ? 3.9 : 4.0;
+      const side = mobile ? 0 : -0.95;
       const lifted = camera.position.clone().addScaledVector(fwd, dist).addScaledVector(right, side).add(P(0, mobile ? 0.55 : 0.15, 0));
       const liftQ = camera.quaternion.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, mobile ? 0 : 0.18, 0)));
       m.position.lerpVectors(wallPos, lifted, k);
       m.quaternion.slerpQuaternions(wallQ, liftQ, k);
-      const s = mobile ? 1.05 : 1.45;
+      const s = (mobile ? 1.12 : 1.75) * (1.34 / m.userData.h) * Math.min(1, 1.55 / (m.userData.w / m.userData.h));
       m.scale.setScalar(THREE.MathUtils.lerp(1, s, k));
       m.position.y += Math.sin(t * 1.2 + i) * 0.03 * k;
       m.material.opacity = Math.min(1, lift * 3);
