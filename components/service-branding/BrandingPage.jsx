@@ -111,93 +111,32 @@ function HeroArt() {
   );
 }
 
-/* ── Mock visuals for the four feature rows ── */
-function ProductMock() {
-  return (
-    <div style={S.prodWrap}>
-      <div style={S.prodBottle}>
-        <div style={S.prodPump} />
-        <div style={S.prodLabel}>Olivia</div>
-        <div style={S.prodSub}>BOTANICAL SKINCARE</div>
-      </div>
-      <div style={S.prodBox}>
-        <svg width="30" height="20" viewBox="0 0 46 30" fill="none" aria-hidden>
-          <path d="M3 27 L14 4 L23 20 L32 4 L43 27" stroke="#9a8straight" strokeWidth="3" />
-        </svg>
-        <div style={S.prodBoxMark}>ᛜ</div>
-      </div>
-    </div>
-  );
-}
+/* ── Real branding work (from our design portfolio) ── */
+const IMG = '/assets/imgs/branding';
 
-function ChartMock() {
-  const bars = [34, 46, 40, 58, 52, 70, 64, 86, 100];
+const shot = (src, alt, label) => function Shot() {
   return (
-    <div style={S.card}>
-      <div style={S.cardHead}>
-        <span style={S.cardTitle}>Organic Growth</span>
-        <span style={{ color: '#16a34a', fontSize: 12, fontWeight: 800 }}>+ 215%</span>
-      </div>
-      <div style={{ display: 'flex', gap: 7, alignItems: 'flex-end', height: 120, marginTop: 14 }}>
-        {bars.map((h, i) => (
-          <div key={i} style={{
-            flex: 1, height: `${h}%`, borderRadius: '5px 5px 0 0',
-            background: i === bars.length - 1
-              ? `linear-gradient(180deg,${PURPLE},${PINK})`
-              : `rgba(124,58,237,${0.22 + i * 0.06})`,
-          }} />
-        ))}
-      </div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 10 }}>
-        {['J','F','M','A','M','J','J','A','S'].map((m, i) => (
-          <span key={i} style={{ color: '#a3a3b8', fontSize: 10 }}>{m}</span>
-        ))}
-      </div>
-    </div>
+    <figure style={S.shot} className="br-shot">
+      <img src={src} alt={alt} loading="lazy" style={S.shotImg} />
+      <figcaption style={S.shotTag}>{label}</figcaption>
+    </figure>
   );
-}
-
-function ChecklistMock() {
-  const items = ['Responsive on every device', 'Strong first impression', 'SEO-ready structure', 'Scalable & editable', 'Ongoing support'];
-  return (
-    <div style={S.card}>
-      <div style={S.cardTitle}>What you get</div>
-      <div style={{ marginTop: 12 }}>
-        {items.map(t => (
-          <div key={t} style={{ display: 'flex', alignItems: 'center', gap: 11, padding: '9px 0' }}>
-            <span style={S.check}>✓</span>
-            <span style={{ color: '#4b5563', fontSize: 13 }}>{t}</span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function GaugeMock() {
-  const g = [['Performance', 98, PURPLE], ['SEO', 96, PINK], ['Accessibility', 110, PURPLE], ['Best Practices', 100, PINK]];
-  return (
-    <div style={S.card}>
-      <div style={S.cardTitle}>Lighthouse Report</div>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20, marginTop: 16 }}>
-        {g.map(([l, v, c]) => (
-          <div key={l} style={{ textAlign: 'center' }}>
-            <div style={{ ...S.gauge, borderColor: c }}>
-              <span style={{ fontSize: 17, fontWeight: 800, color: INK }}>{v}</span>
-            </div>
-            <div style={{ fontSize: 10.5, color: MUTE, marginTop: 7 }}>{l}</div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
+};
 
 const ROWS = [
-  { n: '01', t: 'More than just a logo',  d: 'Your brand is your colour, typography, voice and the feeling people get when they meet you. We design the whole system, not just a mark.', M: ProductMock,  right: true,  bg: '#fff' },
-  { n: '02', t: 'Built to be recognised', d: 'A distinctive identity makes you instantly recognisable and separates you from competitors who all look the same.',                        M: ChartMock,    right: false, bg: LAV   },
-  { n: '03', t: 'Consistent everywhere',  d: 'Website, social media, packaging, print — we deliver clear guidelines so every touchpoint feels unmistakably you.',                        M: ChecklistMock, right: true,  bg: '#fff' },
-  { n: '04', t: 'Ready for every format', d: 'Every logo ships in full vector with light, dark and single-colour variants, sized for everything from a favicon to a hoarding.',           M: GaugeMock,    right: false, bg: LAV   },
+  { n: '01', t: 'More than just a logo',  d: 'Your brand is your colour, typography, voice and the feeling people get when they meet you. We design the whole system, not just a mark.', M: shot(`${IMG}/teemaa-packaging.webp`, 'Teemaa tea packaging design', 'Packaging · Teemaa'), right: true,  bg: '#fff' },
+  { n: '02', t: 'Built to be recognised', d: 'A distinctive identity makes you instantly recognisable and separates you from competitors who all look the same.',                        M: shot(`${IMG}/lope-bottle.webp`, 'Lope bottle brand identity', 'Brand Identity · Lope'), right: false, bg: LAV   },
+  { n: '03', t: 'Consistent everywhere',  d: 'Website, social media, packaging, print — we deliver clear guidelines so every touchpoint feels unmistakably you.',                        M: shot(`${IMG}/notreal-stationery.webp`, 'NotReal branded stationery and print', 'Stationery · NotReal'), right: true,  bg: '#fff' },
+  { n: '04', t: 'Ready for every format', d: 'Every logo ships in full vector with light, dark and single-colour variants, sized for everything from a favicon to a hoarding.',           M: shot(`${IMG}/logo-card.webp`, 'Logo mark printed on a brand card', 'Logo Design'), right: false, bg: LAV   },
+];
+
+const WORK = [
+  { src: 'enan-print.webp',                 t: 'Enan',              c: 'Print & Illustration' },
+  { src: 'pragmatica-type.webp',            t: 'Pragmatica',        c: 'Typography' },
+  { src: 'yumi-poster.webp',                t: 'Yumi',              c: 'Poster Design' },
+  { src: 'beyond-aesthetics.webp',          t: 'Beyond Aesthetics', c: 'Brand Campaign' },
+  { src: 'positive-pot-identity.webp',      t: 'Positive Pot',      c: 'Visual Identity' },
+  { src: 'digital-marketing-identity.webp', t: 'X Digital',         c: 'Identity on Web' },
 ];
 
 export default function BrandingPage() {
@@ -287,6 +226,26 @@ export default function BrandingPage() {
         );
       })}
 
+      {/* ── BRANDING WORK GALLERY ── */}
+      <section id="branding-work" style={S.workSection}>
+        <div style={S.processEyebrow}>OUR BRANDING WORK</div>
+        <h2 style={S.processH}>
+          Identities we&apos;ve <span style={gradText(CORAL, PURPLE)}>brought to life.</span>
+        </h2>
+        <div style={S.workGrid} className="br-work">
+          {WORK.map(w => (
+            <figure key={w.src} style={{ ...S.workItem, }} className="br-work-item">
+              <img src={`${IMG}/${w.src}`} alt={`${w.t} – ${w.c} by CreativeMind`} loading="lazy" style={S.workImg} className="br-work-img" />
+              <figcaption style={S.workCap}>
+                <span style={S.workT}>{w.t}</span>
+                <span style={S.workC}>{w.c}</span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+        <Link href="/portfolio-masonry" style={S.workMore} className="br-btn">View full portfolio →</Link>
+      </section>
+
       {/* ── PROCESS ── */}
       <section id="process" style={S.processSection}>
         <div style={S.processEyebrow}>HOW WE WORK</div>
@@ -364,9 +323,14 @@ export default function BrandingPage() {
         .br-float-slow{animation:brFloatSlow 7s ease-in-out infinite}
         .br-btn{transition:transform .2s, box-shadow .2s}
         .br-btn:hover{transform:translateY(-3px)}
+        .br-work-img{transition:transform .5s ease}
+        .br-work-item:hover .br-work-img{transform:scale(1.05)}
         @media(max-width:1024px){
+          .br-work{grid-template-columns:repeat(2,1fr) !important}
           .br-hero{flex-direction:column;gap:48px}
-          .br-row{flex-direction:column !important;gap:40px}
+          .br-row{flex-direction:column !important;gap:28px;align-items:stretch !important}
+          .br-row > div{flex:0 0 auto !important;min-width:0 !important;width:100%}
+          .br-shot{width:100% !important;max-width:560px;margin:0 auto !important}
           .br-caps{grid-template-columns:1fr !important}
           .br-process{flex-wrap:wrap;justify-content:center}
           .br-arrow{display:none}
@@ -376,9 +340,12 @@ export default function BrandingPage() {
           .br-metrics{flex-wrap:wrap;gap:22px;justify-content:flex-start}
           .br-dot{display:none}
           .br-strip{overflow-x:auto}
+          .br-work{grid-template-columns:1fr !important}
+          .br-work-item{grid-column:auto !important}
         }
         @media(prefers-reduced-motion:reduce){
           .br-float,.br-float-slow{animation:none !important}
+          .br-work-img{transition:none !important}
         }
       `}</style>
     </div>
@@ -450,6 +417,21 @@ const S = {
   rowH: { fontSize: 'clamp(21px,2.4vw,28px)', fontWeight: 800, margin: '0 0 12px', letterSpacing: '-0.02em', color: INK },
   rowP: { fontSize: 13.5, lineHeight: 1.85, color: MUTE, margin: 0, maxWidth: 380 },
   rowArt: { flex: '1 1 340px', minWidth: 280, display: 'flex', justifyContent: 'center' },
+
+  /* Real work shots */
+  shot: { position: 'relative', margin: 0, width: 440, maxWidth: '100%', borderRadius: 18, overflow: 'hidden', boxShadow: '0 24px 54px rgba(20,20,43,0.16)', background: '#f1f1f6' },
+  shotImg: { display: 'block', width: '100%', height: 'auto', aspectRatio: '4 / 3', objectFit: 'cover' },
+  shotTag: { position: 'absolute', left: 14, bottom: 14, padding: '7px 13px', borderRadius: 20, background: 'rgba(255,255,255,0.94)', color: INK, fontSize: 11.5, fontWeight: 700, boxShadow: '0 6px 16px rgba(0,0,0,0.12)' },
+
+  /* Branding work gallery */
+  workSection: { padding: '76px 24px 10px', textAlign: 'center' },
+  workGrid: { maxWidth: 1180, margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 18 },
+  workItem: { position: 'relative', margin: 0, borderRadius: 16, overflow: 'hidden', background: '#f1f1f6', aspectRatio: '4 / 3', boxShadow: '0 10px 28px rgba(20,20,43,0.08)' },
+  workImg: { width: '100%', height: '100%', objectFit: 'cover', display: 'block' },
+  workCap: { position: 'absolute', left: 0, right: 0, bottom: 0, padding: '34px 16px 14px', display: 'flex', flexDirection: 'column', alignItems: 'flex-start', textAlign: 'left', background: 'linear-gradient(180deg,transparent,rgba(10,10,25,0.78))' },
+  workT: { color: '#fff', fontSize: 15, fontWeight: 800 },
+  workC: { color: 'rgba(255,255,255,0.8)', fontSize: 11.5, marginTop: 2 },
+  workMore: { display: 'inline-flex', marginTop: 30, padding: '12px 24px', borderRadius: 30, border: '1px solid #e2e2ea', color: INK, textDecoration: 'none', fontSize: 13.5, fontWeight: 800 },
 
   /* Generic mock card */
   card: { background: '#fff', border: '1px solid #eeeef4', borderRadius: 16, padding: 20, width: 300, maxWidth: '100%', boxShadow: '0 16px 40px rgba(20,20,43,0.08)' },
