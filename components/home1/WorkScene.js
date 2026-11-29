@@ -8,13 +8,13 @@ import ATLAS from './atlas.json';
 const NAVY = new THREE.Color('#001140');
 const WHITE = new THREE.Color('#ffffff');
 
-const R = 10;                // tunnel radius
-const LEN = 120;             // tunnel length
-const CARD_W = 3.0, CARD_H = 2.35, GAP = 0.24;
+const R = 13;                // tunnel radius
+const LEN = 170;             // tunnel length
+const CARD_W = 3.0, CARD_H = 3.1, GAP = 0.3;
 const FLOOR_Y = -R * 0.62;   // floor cuts the bottom of the circle
 
 // gentle S-bend so the tunnel curves away like the reference
-const bendX = (z) => Math.sin(z * 0.028) * 7 - Math.sin(0) * 7;
+const bendX = (z) => Math.sin(z * 0.022) * 13;
 const bendY = (z) => Math.sin(z * 0.017 + 0.6) * 1.2;
 
 function radialTexture(stops) {
@@ -33,7 +33,7 @@ export function createWorkScene(canvas, { mobile = false, featured = [], onReady
 
   const scene = new THREE.Scene();
   scene.background = NAVY.clone();
-  scene.fog = new THREE.Fog(NAVY.clone(), 22, 90);
+  scene.fog = new THREE.Fog(NAVY.clone(), 35, 130);
   const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 200);
   const loader = new THREE.TextureLoader();
 
@@ -80,7 +80,7 @@ export function createWorkScene(canvas, { mobile = false, featured = [], onReady
       });
       idx.push(n, n + 1, n + 2, n, n + 2, n + 3);
       n += 4;
-      if (zc < -8 && zc > -26 && (a > Math.PI * 0.75 && a < Math.PI * 1.1)) slots.push({ a, z: zc, cx, cy });
+      if (zc < -26 && zc > -50 && (a > Math.PI * 0.75 && a < Math.PI * 1.1)) slots.push({ a, z: zc, cx, cy });
       z -= hw * 2 + GAP;
     }
   }
@@ -93,20 +93,20 @@ export function createWorkScene(canvas, { mobile = false, featured = [], onReady
   scene.add(wall);
 
   // ── Spotlit floor with the Creative Mind mark at its centre ───────────────
-  const SPOT_Z = -22;
+  const SPOT_Z = -32;
   const floorTex = radialTexture([[0, '#ffffff'], [0.3, 'rgba(255,255,255,0.85)'], [0.65, 'rgba(255,255,255,0.25)'], [1, 'rgba(255,255,255,0)']]);
-  const floorBase = new THREE.Mesh(new THREE.PlaneGeometry(40, LEN + 20), new THREE.MeshBasicMaterial({ color: NAVY }));
+  const floorBase = new THREE.Mesh(new THREE.PlaneGeometry(80, LEN + 40), new THREE.MeshBasicMaterial({ color: NAVY }));
   floorBase.rotation.x = -Math.PI / 2;
   floorBase.position.set(0, FLOOR_Y + bendY(SPOT_Z), -LEN / 2);
   scene.add(floorBase);
-  const spot = new THREE.Mesh(new THREE.CircleGeometry(13, 64), new THREE.MeshBasicMaterial({ map: floorTex, transparent: true, depthWrite: false }));
+  const spot = new THREE.Mesh(new THREE.CircleGeometry(16, 64), new THREE.MeshBasicMaterial({ map: floorTex, transparent: true, depthWrite: false }));
   spot.rotation.x = -Math.PI / 2;
   spot.position.set(bendX(SPOT_Z), FLOOR_Y + bendY(SPOT_Z) + 0.01, SPOT_Z);
   scene.add(spot);
   const markTex = loader.load('/assets/imgs/home1/cm-mark.png');
   markTex.colorSpace = THREE.SRGBColorSpace;
   const markMat = new THREE.MeshBasicMaterial({ map: markTex, transparent: true, depthWrite: false, color: NAVY });
-  const mark = new THREE.Mesh(new THREE.PlaneGeometry(3, 3 * (326 / 305)), markMat);
+  const mark = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 3.6 * (326 / 305)), markMat);
   mark.rotation.x = -Math.PI / 2;
   mark.position.set(spot.position.x, spot.position.y + 0.02, SPOT_Z);
   scene.add(mark);
@@ -132,13 +132,14 @@ export function createWorkScene(canvas, { mobile = false, featured = [], onReady
   // keyframes: [progress, camPos, lookAt]
   const P = (x, y, z) => new THREE.Vector3(x, y, z);
   const centre = (z, dy = 0) => P(bendX(z), bendY(z) + dy, z);
+  const EYE = FLOOR_Y + 3.4; // eye height above the floor
   const keys = [
-    [0.0, P(-14, 5, 24), centre(-30, 0)],             // outside, tunnel mouth in view
-    [0.16, P(-3, 2.5, 8), centre(-34, 0)],
-    [0.3, centre(-8, 3.8), centre(-34, -1)],          // inside
-    [0.42, centre(-10, 4.2), centre(-23, FLOOR_Y + 0.5)], // look down on the spotlight
-    [0.52, centre(-12, 0.4), centre(-40, 0.2)],       // eye level, ready for features
-    [1.0, centre(-26, 0.4), centre(-60, 0.2)],
+    [0.0, P(-5, 0.5, 10), centre(-48, 0)],             // at the mouth, the tunnel sweeping away
+    [0.16, centre(-2, 0.6), centre(-42, 0)],
+    [0.3, centre(-14, 1.5), centre(-44, -2)],         // deep inside
+    [0.42, centre(-20, 3.5), centre(SPOT_Z - 6, FLOOR_Y)], // look down on the spotlight
+    [0.52, centre(-24, EYE), centre(-54, EYE + 0.6)],   // eye level, ready for features
+    [1.0, centre(-40, EYE), centre(-74, EYE + 0.6)],
   ];
   const tmpP = new THREE.Vector3(), tmpL = new THREE.Vector3();
   const ease = (x) => x * x * (3 - 2 * x);
