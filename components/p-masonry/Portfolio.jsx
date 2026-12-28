@@ -1,672 +1,353 @@
 'use client';
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { supabase } from '@/lib/supabase';
-// Filter definitions are shared with the admin panel so the two always match.
-import { PINNED_CATEGORIES, buildFilterList, matchesFilter } from '@/common/portfolioFilters';
+import { SITE } from '@/lib/siteConfig';
+import s from './work.module.css';
 
-const ORANGE = '#f05a28';
+// "no-anim" keeps the site-wide GlobalScrollReveal from hiding elements here.
+const NA = 'no-anim';
+const FIELDS = 'id,title,category,image_url,thumbnail_url,video_url,website_url,tags,created_at';
+const DESIGNS_STEP = 24;
+const WHATSAPP = `https://wa.me/${SITE.phoneTel.replace(/\D/g, '')}`;
 
-const isShort = (url) => url && url.includes('/shorts/');
+const ytId = (url) => (url?.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/) || [])[1] || null;
+const isYtThumb = (url) => /ytimg\.com|img\.youtube\.com/.test(url || '');
+const hostOf = (url) => {
+  try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return url || ''; }
+};
+const norm = (t) => (t || '').toLowerCase().replace(/#\w+/g, '').replace(/[^\p{L}\p{N}]+/gu, '');
 
-function getYtId(url) {
-  if (!url) return null;
-  const m = url.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/);
-  return m ? m[1] : null;
+function toVideo(i) {
+  const id = ytId(i.video_url);
+  if (!id) return null;
+  return {
+    id,
+    title: !i.title || i.title === 'YouTube Video' ? 'Client reel' : i.title,
+    poster: i.thumbnail_url && !isYtThumb(i.thumbnail_url)
+      ? i.thumbnail_url
+      : `https://i.ytimg.com/vi/${id}/oardefault.jpg`,
+    client: (i.tags || []).includes('client work'),
+    portrait: !/watch\?v=|youtu\.be\//.test(i.video_url),
+  };
 }
 
-function hqUrl(url) {
-  return url || '';
-}
-
-function hostOf(url) {
-  try { return new URL(url).hostname.replace(/^www\./, ''); }
-  catch { return (url || '').replace(/^https?:\/\//, '').replace(/\/.*$/, ''); }
-}
-
-export default function Portfolio() {
-  const [allItems, setAllItems]     = useState([]);
-  const [categories, setCategories] = useState(PINNED_CATEGORIES);
-  const [active, setActive]         = useState('All');
-  const [hovered, setHovered]       = useState(null);
-  const [playing, setPlaying]       = useState(null);
-  const [animating, setAnimating]   = useState(false);
-  const [loaded, setLoaded]         = useState(false);
-  const [lightIdx, setLightIdx]     = useState(null);
-
-  // Single fetch, reused for the initial load and every live refresh.
-  const fetchItems = useCallback(async (signal) => {
-    try {
-      let q = supabase
-        .from('portfolio_items')
-        .select('id,title,category,image_url,thumbnail_url,video_url,website_url,file_size')
-        .order('created_at', { ascending: false });
-      if (signal) q = q.abortSignal(signal);
-      const { data, error } = await q;
-      if (error || !data) return;
-
-      // YouTube Shorts from the Creative Mind channel (/api/reels) join the
-      // grid as video items, so they show under the existing "Videos" filter
-      // (and in "All"). Category stays empty so no extra chip is created.
-      let shorts = [];
-      const shortIds = new Set();
-      try {
-        const r = await fetch('/api/reels', signal ? { signal } : undefined);
-        const j = await r.json();
-        (j.reels || []).forEach(x => shortIds.add(x.id));
-        const have = new Set(data.map(i => getYtId(i.video_url)).filter(Boolean));
-        shorts = (j.reels || [])
-          .filter(x => !have.has(x.id))
-          .map(x => ({
-            id: `yt-${x.id}`,
-            title: x.title,
-            category: null,
-            image_url: null,
-            thumbnail_url: x.thumb,
-            video_url: x.url,
-            website_url: null,
-            file_size: null,
-          }));
-      } catch { /* feed unavailable — show Supabase items only */ }
-
-      // Reels/Shorts render 9:16 with the vertical thumbnail, however the link
-      // was saved (shorts/ or watch?v=).
-      const tag = (i) => {
-        const id = getYtId(i.video_url);
-        const short = Boolean(id) && (isShort(i.video_url) || shortIds.has(id));
-        if (!short) return i;
-        return {
-          ...i,
-          _short: true,
-          video_url: `https://www.youtube.com/shorts/${id}`,
-          thumbnail_url: `https://i.ytimg.com/vi/${id}/oardefault.jpg`,
-          image_url: null,
-        };
-      };
-      const valid = [...shorts, ...data].map(tag).filter(i =>
-        (i.image_url && i.image_url.startsWith('http')) ||
-        (i.thumbnail_url && i.thumbnail_url.startsWith('http')) ||
-        i.video_url || i.website_url
-      );
-      setAllItems(valid);
-      const found = [...new Set(valid.map(i => i.category).filter(Boolean))];
-      const pinned = PINNED_CATEGORIES.filter(c => !found.includes(c));
-      setCategories([...found, ...pinned]);
-    } catch { /* aborted or offline — keep what we have */ }
-  }, []);
-
-  // Initial load
-  useEffect(() => {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 8000);
-    fetchItems(controller.signal).finally(() => {
-      clearTimeout(timeout);
-      setLoaded(true);
-    });
-    return () => { clearTimeout(timeout); controller.abort(); };
-  }, [fetchItems]);
-
-  // Live updates: refresh whenever the admin changes portfolio_items.
-  // Falls back to refetching when the tab regains focus, so this still works
-  // even if Realtime replication isn't enabled on the table.
-  useEffect(() => {
-    const channel = supabase
-      .channel('portfolio_items_live')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'portfolio_items' }, () => {
-        fetchItems();
-      })
-      .subscribe();
-
-    const onFocus = () => { if (document.visibilityState === 'visible') fetchItems(); };
-    window.addEventListener('focus', onFocus);
-    document.addEventListener('visibilitychange', onFocus);
-
-    return () => {
-      supabase.removeChannel(channel);
-      window.removeEventListener('focus', onFocus);
-      document.removeEventListener('visibilitychange', onFocus);
-    };
-  }, [fetchItems]);
-
-  const handleFilter = useCallback((cat) => {
-    if (cat === active) return;
-    setAnimating(true);
-    setTimeout(() => { setActive(cat); setAnimating(false); }, 200);
-  }, [active]);
-
-  // Websites only appear under their own category filter, never in "All".
-  const filtered = active === 'All'
-    ? allItems.filter(i => !i.website_url)
-    : allItems.filter(i => matchesFilter(i, active));
-  const allCats  = ['All', ...buildFilterList(categories)];
-
-  const closeLb = useCallback(() => setLightIdx(null), []);
-  const stepLb  = useCallback((dir) => {
-    setLightIdx(i => (i === null ? i : (i + dir + filtered.length) % filtered.length));
-  }, [filtered.length]);
-
-  // Lightbox: keyboard nav + lock background scroll while open
-  useEffect(() => {
-    if (lightIdx === null) return;
-    const onKey = (e) => {
-      if (e.key === 'Escape')     closeLb();
-      if (e.key === 'ArrowRight') stepLb(1);
-      if (e.key === 'ArrowLeft')  stepLb(-1);
-    };
-    window.addEventListener('keydown', onKey);
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      window.removeEventListener('keydown', onKey);
-      document.body.style.overflow = prevOverflow;
-    };
-  }, [lightIdx, closeLb, stepLb]);
-
-  // Close the lightbox if the filter changes underneath it
-  useEffect(() => { setLightIdx(null); }, [active]);
-
+// YouTube answers a missing vertical thumbnail with a tiny grey picture, so a
+// 120px-wide result means "use the standard thumbnail instead".
+function Poster({ video, eager }) {
+  const ref = useRef(null);
+  const fallback = `https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`;
+  const check = (el) => {
+    if (el && el.complete && el.naturalWidth <= 120 && el.src !== fallback) el.src = fallback;
+  };
+  useEffect(() => { check(ref.current); });
   return (
-    <section style={S.section}>
-
-      {/* ── Header ── */}
-      <div style={S.header}>
-        <div>
-          <span style={S.eyebrow}>✦ OUR PORTFOLIO</span>
-          <h2 style={S.heading}>
-            Selected <span style={S.outline}>Works</span>
-          </h2>
-          <p style={S.sub}>A curated selection of projects across branding, web, UI/UX &amp; digital marketing.</p>
-        </div>
-        <div style={S.stats}>
-          {[
-            { n: `${allItems.length}+`, l: 'Projects' },
-            { n: `${categories.length || 6}`, l: 'Categories' },
-            { n: '5★', l: 'Rated' },
-          ].map((s, i) => (
-            <React.Fragment key={s.l}>
-              {i > 0 && <div style={S.statDiv} />}
-              <div style={S.statItem}>
-                <span style={S.statN}>{s.n}</span>
-                <span style={S.statL}>{s.l}</span>
-              </div>
-            </React.Fragment>
-          ))}
-        </div>
-      </div>
-
-      {/* ── Filter Bar ── */}
-      <div style={S.filterWrap}>
-        <div style={S.filterRow}>
-          {allCats.map(cat => (
-            <button
-              key={cat}
-              onClick={() => handleFilter(cat)}
-              style={{ ...S.filterBtn, ...(active === cat ? S.filterActive : {}) }}
-            >
-              {active === cat && <span style={S.dot} />}
-              {cat}
-              {active === cat && <span style={S.count}>{filtered.length}</span>}
-            </button>
-          ))}
-        </div>
-        <span style={S.total}>{filtered.length} / {allItems.length} projects</span>
-      </div>
-
-      {/* ── Pinterest Masonry ── */}
-      <div style={S.gridWrap}>
-        {!loaded && (
-          <div style={S.centerBox}>
-            <div style={S.spinner} />
-            <p style={{ color: '#555', marginTop: 16 }}>Loading portfolio...</p>
-          </div>
-        )}
-        {loaded && filtered.length === 0 && (
-          <div style={S.centerBox}>
-            <p style={{ color: '#555', fontSize: 15 }}>No projects in this category yet.</p>
-          </div>
-        )}
-
-        <div
-          className="pin-grid"
-          style={{
-            columnCount: 4,
-            columnGap: 16,
-            opacity: animating ? 0 : 1,
-            transform: animating ? 'translateY(10px)' : 'translateY(0)',
-            transition: 'opacity 0.2s, transform 0.2s',
-          }}
-        >
-          {filtered.map((item, idx) => (
-            <div
-              key={item.id}
-              className="pin-item"
-              style={{ animationDelay: `${(idx % 16) * 40}ms` }}
-              onMouseEnter={() => setHovered(item.id)}
-              onMouseLeave={() => setHovered(null)}
-            >
-              <div
-                style={{ ...S.pinInner, cursor: playing === item.id ? 'default' : (item.website_url ? 'pointer' : 'zoom-in') }}
-                onClick={() => {
-                  if (playing === item.id) return;
-                  if (item.website_url) window.open(item.website_url, '_blank', 'noopener,noreferrer');
-                  else setLightIdx(idx);
-                }}
-                title={item.website_url ? `Open ${item.website_url} in a new tab` : undefined}
-              >
-                {/* ── Website: link card (no screenshot) ── */}
-                {item.website_url ? (
-                  <div style={S.webCard}>
-                    <div style={S.webIcon}>🌐</div>
-                    <div style={S.webTitle}>{item.title || hostOf(item.website_url)}</div>
-                    <div style={S.webHost}>{hostOf(item.website_url)}</div>
-                    {item.category && <span style={S.webCatPill}>{item.category}</span>}
-                    <span style={S.webBtn}>
-                      Visit Website
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" style={{ marginLeft: 6 }}>
-                        <path d="M7 17L17 7M17 7H7M17 7v10" />
-                      </svg>
-                    </span>
-                  </div>
-                ) : playing === item.id && item.video_url ? (() => {
-                  const ytId   = getYtId(item.video_url);
-                  const short  = isShort(item.video_url);
-                  return (
-                    <div style={{ position: 'relative' }}>
-                      <iframe
-                        src={`https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0&modestbranding=1`}
-                        style={{
-                          width: '100%',
-                          aspectRatio: short ? '9/16' : '16/9',
-                          border: 'none', display: 'block', borderRadius: 14,
-                        }}
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                        allowFullScreen
-                      />
-                      <button
-                        onClick={(e) => { e.stopPropagation(); setPlaying(null); }}
-                        style={S.closeBtn}
-                      >✕</button>
-                    </div>
-                  );
-                })() : (
-                  <>
-                    <img
-                      src={hqUrl(item.image_url || item.thumbnail_url)}
-                      alt={item.title || item.category || 'Portfolio'}
-                      style={item._short || isShort(item.video_url) ? S.pinImgShort : S.pinImg}
-                      onError={e => {
-                        const ytId = getYtId(item.video_url);
-                        if (ytId) {
-                          e.target.src = `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`;
-                        } else {
-                          e.target.closest('.pin-item').style.display = 'none';
-                        }
-                      }}
-                      loading="lazy"
-                      decoding="async"
-                    />
-
-                    {/* Video badge */}
-                    {item.video_url && (
-                      <div style={S.videoBadge}>
-                        <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor">
-                          <path d="M8 5v14l11-7z" />
-                        </svg>
-                        VIDEO
-                      </div>
-                    )}
-
-                    {/* Website badge */}
-                    {item.website_url && !item.video_url && (
-                      <div style={S.webBadge}>🌐 WEBSITE</div>
-                    )}
-
-                    {/* Hover overlay */}
-                    <div style={{ ...S.overlay, opacity: hovered === item.id ? 1 : 0 }}>
-                      {item.category && <span style={S.catPill}>{item.category}</span>}
-                      <div style={S.overlayCenter}>
-                        {item.video_url ? (
-                          <button
-                            onClick={(e) => { e.stopPropagation(); setPlaying(item.id); }}
-                            style={S.actionCircle}
-                            title="Play video"
-                          >
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill={ORANGE}>
-                              <path d="M8 5v14l11-7z" />
-                            </svg>
-                          </button>
-                        ) : (
-                          <div style={S.actionCircle} title={item.website_url ? 'Open website' : undefined}>
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-                              stroke={ORANGE} strokeWidth="2.5">
-                              <path d="M7 17L17 7M17 7H7M17 7v10" />
-                            </svg>
-                          </div>
-                        )}
-                      </div>
-                      {item.file_size && (
-                        <span style={S.sizePill}>
-                          {item.file_size > 1048576
-                            ? (item.file_size / 1048576).toFixed(1) + ' MB'
-                            : Math.round(item.file_size / 1024) + ' KB'}
-                        </span>
-                      )}
-                    </div>
-                  </>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-
-      <style>{`
-        .pin-item {
-          break-inside: avoid;
-          display: inline-block;
-          width: 100%;
-          margin-bottom: 16px;
-          border-radius: 14px;
-          overflow: hidden;
-          animation: pinUp 0.5s ease both;
-          cursor: pointer;
-        }
-        .pin-item:hover { transform: translateY(-3px); transition: transform 0.25s; }
-        @media (max-width: 1100px) { .pin-grid { column-count: 3 !important; } }
-        @media (max-width: 768px)  { .pin-grid { column-count: 2 !important; } }
-        @media (max-width: 480px)  { .pin-grid { column-count: 1 !important; } }
-        @keyframes pinUp {
-          from { opacity: 0; transform: translateY(20px); }
-          to   { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes spin { to { transform: rotate(360deg); } }
-        @keyframes lbFade { from { opacity: 0; } to { opacity: 1; } }
-        @keyframes lbZoom { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: scale(1); } }
-        .lb-backdrop { animation: lbFade 0.2s ease both; }
-        .lb-content  { animation: lbZoom 0.25s cubic-bezier(0.22,1,0.36,1) both; }
-        .lb-btn:hover { background: rgba(255,255,255,0.22) !important; }
-        @media (max-width: 640px) {
-          .lb-nav { width: 40px !important; height: 40px !important; font-size: 22px !important; }
-        }
-      `}</style>
-
-      {/* ── Lightbox (portaled to <body> so it escapes any transformed ancestor) ── */}
-      {lightIdx !== null && filtered[lightIdx] && typeof document !== 'undefined' && (() => {
-        const item  = filtered[lightIdx];
-        const ytId  = getYtId(item.video_url);
-        const short = isShort(item.video_url);
-        const src   = item.image_url || item.thumbnail_url ||
-                      (ytId ? `https://img.youtube.com/vi/${ytId}/maxresdefault.jpg` : '');
-        return createPortal(
-          <div style={S.lbBackdrop} className="lb-backdrop" onClick={closeLb} role="dialog" aria-modal="true">
-            <button style={S.lbClose} className="lb-btn" onClick={closeLb} aria-label="Close">✕</button>
-
-            {filtered.length > 1 && (
-              <>
-                <button
-                  style={{ ...S.lbNav, left: 24 }} className="lb-btn lb-nav" aria-label="Previous"
-                  onClick={(e) => { e.stopPropagation(); stepLb(-1); }}
-                >‹</button>
-                <button
-                  style={{ ...S.lbNav, right: 24 }} className="lb-btn lb-nav" aria-label="Next"
-                  onClick={(e) => { e.stopPropagation(); stepLb(1); }}
-                >›</button>
-              </>
-            )}
-
-            <div style={S.lbContent} className="lb-content" onClick={(e) => e.stopPropagation()}>
-              {ytId ? (
-                <iframe
-                  src={`https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0&modestbranding=1`}
-                  style={{
-                    border: 'none', borderRadius: 10, display: 'block', background: '#000',
-                    width: short ? 'min(86vw, 420px)' : 'min(92vw, 1100px)',
-                    aspectRatio: short ? '9/16' : '16/9',
-                    maxHeight: '82vh',
-                  }}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                />
-              ) : (
-                <img src={src} alt={item.title || item.category || 'Portfolio'} style={S.lbImg} className="no-anim" />
-              )}
-
-              <div style={S.lbBar}>
-                <div style={{ minWidth: 0 }}>
-                  {item.category && <span style={S.lbCat}>{item.category}</span>}
-                  {item.title && <span style={S.lbTitle}>{item.title}</span>}
-                </div>
-                <span style={S.lbCount}>{lightIdx + 1} / {filtered.length}</span>
-              </div>
-            </div>
-          </div>,
-          document.body
-        );
-      })()}
-    </section>
+    <img
+      ref={ref} className={NA} src={video.poster} alt="" decoding="async"
+      loading={eager ? 'eager' : 'lazy'}
+      onLoad={(e) => check(e.currentTarget)}
+      onError={(e) => { if (e.currentTarget.src !== fallback) e.currentTarget.src = fallback; }}
+    />
   );
 }
 
-const S = {
-  section: {
-    background: '#0a0a0a',
-    padding: '100px 0 80px',
-    minHeight: '100vh',
-    fontFamily: 'inherit',
-  },
+const Play = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
+);
 
-  /* Lightbox */
-  lbBackdrop: {
-    position: 'fixed', inset: 0, zIndex: 99999,
-    background: 'rgba(6,6,8,0.94)', backdropFilter: 'blur(6px)',
-    display: 'flex', alignItems: 'center', justifyContent: 'center',
-    padding: 24,
-  },
-  lbContent: {
-    position: 'relative', maxWidth: '92vw', maxHeight: '90vh',
-    display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14,
-  },
-  lbImg: {
-    display: 'block', maxWidth: '92vw', maxHeight: '80vh',
-    width: 'auto', height: 'auto', objectFit: 'contain',
-    borderRadius: 10, boxShadow: '0 30px 80px rgba(0,0,0,0.6)',
-  },
-  lbClose: {
-    position: 'absolute', top: 20, right: 24, zIndex: 2,
-    width: 44, height: 44, borderRadius: '50%',
-    background: 'rgba(255,255,255,0.12)', border: '1px solid rgba(255,255,255,0.2)',
-    color: '#fff', fontSize: 18, cursor: 'pointer',
-    display: 'flex', alignItems: 'center', justifyContent: 'center',
-    transition: 'background 0.2s',
-  },
-  lbNav: {
-    position: 'absolute', top: '50%', transform: 'translateY(-50%)', zIndex: 2,
-    width: 52, height: 52, borderRadius: '50%',
-    background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.18)',
-    color: '#fff', fontSize: 30, lineHeight: 1, cursor: 'pointer',
-    display: 'flex', alignItems: 'center', justifyContent: 'center',
-    paddingBottom: 4, transition: 'background 0.2s',
-  },
-  lbBar: {
-    display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-    gap: 16, width: '100%', maxWidth: 1100,
-  },
-  lbCat: {
-    display: 'inline-block', padding: '4px 12px', borderRadius: 20,
-    background: ORANGE, color: '#fff', fontSize: 11, fontWeight: 700,
-    letterSpacing: '0.06em', textTransform: 'uppercase', marginRight: 10,
-  },
-  lbTitle: { color: '#ddd', fontSize: 13 },
-  lbCount: { color: '#888', fontSize: 13, fontWeight: 600, whiteSpace: 'nowrap' },
+function Heading({ title, note, children }) {
+  return (
+    <div className={s.head}>
+      <div>
+        <h2 className={NA}>{title}</h2>
+        <p className={NA}>{note}</p>
+      </div>
+      {children}
+    </div>
+  );
+}
 
-  /* Header */
-  header: {
-    maxWidth: 1400, margin: '0 auto 48px', padding: '0 48px',
-    display: 'flex', justifyContent: 'space-between',
-    alignItems: 'flex-end', gap: 40, flexWrap: 'wrap',
-  },
-  eyebrow: {
-    display: 'block', fontSize: 11, fontWeight: 700,
-    letterSpacing: '0.22em', color: ORANGE, marginBottom: 14,
-    textTransform: 'uppercase',
-  },
-  heading: {
-    fontSize: 'clamp(40px, 5vw, 72px)', fontWeight: 800,
-    color: '#fff', lineHeight: 1.0, margin: '0 0 16px',
-    letterSpacing: '-0.02em',
-  },
-  outline: { WebkitTextStroke: `2px ${ORANGE}`, color: 'transparent' },
-  sub: { color: '#555', fontSize: 15, lineHeight: 1.7, maxWidth: 420, margin: 0 },
+export default function Portfolio({ initialItems = [] }) {
+  const [items, setItems] = useState(initialItems);
+  const [feed, setFeed] = useState([]);
+  const [ready, setReady] = useState(initialItems.length > 0);
+  const [tab, setTab] = useState('all');
+  const [videoTab, setVideoTab] = useState('all');
+  const [shown, setShown] = useState(DESIGNS_STEP);
+  const [open, setOpen] = useState(null); // { list: 'videos' | 'designs' | 'logos', index }
 
-  /* Stats */
-  stats: {
-    display: 'flex', alignItems: 'center', gap: 28,
-    background: '#111', border: '1px solid rgba(255,255,255,0.07)',
-    borderRadius: 20, padding: '20px 30px', flexShrink: 0,
-  },
-  statItem: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 },
-  statN: { color: '#fff', fontSize: 26, fontWeight: 800, lineHeight: 1 },
-  statL: { color: '#444', fontSize: 10, letterSpacing: '0.12em', textTransform: 'uppercase' },
-  statDiv: { width: 1, height: 36, background: 'rgba(255,255,255,0.07)' },
+  const refresh = useCallback(async () => {
+    try {
+      const { data, error } = await supabase
+        .from('portfolio_items').select(FIELDS).order('created_at', { ascending: false });
+      if (!error && data) setItems(data);
+    } catch { /* offline or not configured: keep what we have */ }
+    setReady(true);
+  }, []);
 
-  /* Filter */
-  filterWrap: {
-    maxWidth: 1400, margin: '0 auto 36px', padding: '20px 48px',
-    display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-    flexWrap: 'wrap', gap: 12,
-    borderTop: '1px solid rgba(255,255,255,0.06)',
-    borderBottom: '1px solid rgba(255,255,255,0.06)',
-  },
-  filterRow: { display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
-  filterBtn: {
-    padding: '9px 20px',
-    background: 'rgba(255,255,255,0.04)',
-    border: '1px solid rgba(255,255,255,0.09)',
-    borderRadius: 50, color: '#666', cursor: 'pointer',
-    fontSize: 13, fontWeight: 600,
-    display: 'inline-flex', alignItems: 'center', gap: 7,
-    transition: 'all 0.18s', letterSpacing: '0.03em',
-  },
-  filterActive: {
-    background: ORANGE, borderColor: ORANGE, color: '#fff',
-    boxShadow: `0 4px 20px ${ORANGE}55`,
-  },
-  dot:   { width: 6, height: 6, borderRadius: '50%', background: 'rgba(255,255,255,0.9)', flexShrink: 0 },
-  count: { background: 'rgba(255,255,255,0.25)', borderRadius: 50, fontSize: 10, fontWeight: 700, padding: '1px 6px', lineHeight: 1.6 },
-  total: { color: '#333', fontSize: 12, letterSpacing: '0.06em', whiteSpace: 'nowrap' },
+  // Admin edits show up live; new YouTube Shorts join from /api/reels.
+  useEffect(() => {
+    refresh();
+    fetch('/api/reels').then((r) => r.json()).then((j) => setFeed(j.reels || [])).catch(() => {});
+    let channel;
+    try {
+      channel = supabase.channel('portfolio_items_live')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'portfolio_items' }, refresh)
+        .subscribe();
+    } catch { /* realtime unavailable */ }
+    return () => { if (channel) supabase.removeChannel(channel); };
+  }, [refresh]);
 
-  /* Grid */
-  gridWrap: { maxWidth: 1400, margin: '0 auto', padding: '0 48px' },
-  centerBox: { textAlign: 'center', padding: '80px 0', display: 'flex', flexDirection: 'column', alignItems: 'center' },
-  spinner:   { width: 36, height: 36, border: '3px solid #222', borderTopColor: ORANGE, borderRadius: '50%', animation: 'spin 0.8s linear infinite' },
+  const { videos, sites, logos, designs } = useMemo(() => {
+    const saved = items.filter((i) => i.video_url).map(toVideo).filter(Boolean);
+    const ids = new Set(saved.map((v) => v.id));
+    const titles = new Set(saved.map((v) => norm(v.title)));
+    const fresh = feed
+      .filter((r) => {
+        const t = norm(r.title);
+        const known = ids.has(r.id) || [...titles].some((x) => x && (t.startsWith(x.slice(0, 18)) || x.startsWith(t)));
+        return !known;
+      })
+      .map((r) => toVideo({ title: r.title.replace(/\s*#\w+/g, ''), video_url: r.url }));
+    const pics = items.filter((i) => !i.video_url && !i.website_url && i.image_url?.startsWith('http'));
+    return {
+      videos: [...fresh, ...saved],
+      sites: items.filter((i) => i.website_url),
+      logos: pics.filter((i) => i.category === 'Logo'),
+      designs: pics.filter((i) => i.category !== 'Logo'),
+    };
+  }, [items, feed]);
 
-  /* Pin card */
-  pinInner: { position: 'relative', borderRadius: 14, overflow: 'hidden' },
-  pinImg: {
-    width: '100%', height: 'auto', display: 'block', borderRadius: 14,
-    imageRendering: '-webkit-optimize-contrast',
-  },
-  pinImgShort: {
-    width: '100%', aspectRatio: '9/16', display: 'block', borderRadius: 14,
-    objectFit: 'cover', objectPosition: 'center center',
-    imageRendering: '-webkit-optimize-contrast',
-  },
+  const videoList = videos.filter((v) =>
+    videoTab === 'all' ? true : videoTab === 'client' ? v.client : !v.client);
+  const lists = { videos: videoList, designs, logos };
+  const current = open ? lists[open.list][open.index] : null;
 
-  /* Overlay */
-  overlay: {
-    position: 'absolute', inset: 0, borderRadius: 14,
-    background: 'rgba(0,0,0,0.55)',
-    transition: 'opacity 0.22s',
-    display: 'flex', alignItems: 'center', justifyContent: 'center',
-  },
-  overlayCenter: { display: 'flex', alignItems: 'center', justifyContent: 'center' },
-  actionCircle: {
-    width: 52, height: 52, borderRadius: '50%',
-    background: 'rgba(255,255,255,0.95)',
-    display: 'flex', alignItems: 'center', justifyContent: 'center',
-    textDecoration: 'none', border: 'none', cursor: 'pointer',
-    boxShadow: '0 4px 20px rgba(0,0,0,0.4)',
-  },
-  closeBtn: {
-    position: 'absolute', top: 10, right: 10,
-    width: 30, height: 30, borderRadius: '50%',
-    background: 'rgba(0,0,0,0.7)', border: '1px solid rgba(255,255,255,0.2)',
-    color: '#fff', fontSize: 14, cursor: 'pointer',
-    display: 'flex', alignItems: 'center', justifyContent: 'center',
-    zIndex: 10,
-  },
-  webBadge: {
-    position: 'absolute', top: 10, right: 10,
-    background: 'rgba(22,163,74,0.92)', backdropFilter: 'blur(6px)',
-    color: '#fff', fontSize: 9, fontWeight: 800,
-    letterSpacing: '0.1em',
-    padding: '4px 8px', borderRadius: 20,
-    display: 'flex', alignItems: 'center', gap: 4,
-    zIndex: 2,
-  },
-  webCard: {
-    display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center',
-    gap: 8, padding: '38px 24px',
-    background: 'linear-gradient(160deg, #15151f 0%, #0e1b14 100%)',
-    border: '1px solid rgba(34,197,94,0.25)', borderRadius: 14,
-    minHeight: 200, justifyContent: 'center',
-  },
-  webIcon: {
-    width: 54, height: 54, borderRadius: 16,
-    background: 'rgba(34,197,94,0.15)', border: '1px solid rgba(34,197,94,0.3)',
-    display: 'flex', alignItems: 'center', justifyContent: 'center',
-    fontSize: 26, marginBottom: 4,
-  },
-  webTitle: { color: '#fff', fontSize: 17, fontWeight: 800, letterSpacing: '-0.01em' },
-  webHost: { color: '#7ee2a8', fontSize: 12, wordBreak: 'break-all' },
-  webCatPill: {
-    marginTop: 4, padding: '3px 10px', borderRadius: 20,
-    background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)',
-    color: '#aaa', fontSize: 10, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase',
-  },
-  webBtn: {
-    marginTop: 12, display: 'inline-flex', alignItems: 'center',
-    padding: '9px 20px', borderRadius: 30,
-    background: 'linear-gradient(135deg,#16a34a,#22c55e)', color: '#fff',
-    fontSize: 12.5, fontWeight: 700,
-  },
-  videoBadge: {
-    position: 'absolute', top: 10, right: 10,
-    background: 'rgba(240,90,40,0.92)', backdropFilter: 'blur(6px)',
-    color: '#fff', fontSize: 9, fontWeight: 800,
-    letterSpacing: '0.1em',
-    padding: '4px 8px', borderRadius: 20,
-    display: 'flex', alignItems: 'center', gap: 4,
-    zIndex: 2,
-  },
-  catPill: {
-    position: 'absolute', top: 12, left: 12,
-    background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(8px)',
-    color: '#fff', fontSize: 10, fontWeight: 700,
-    letterSpacing: '0.08em', textTransform: 'uppercase',
-    padding: '4px 10px', borderRadius: 20,
-    border: '1px solid rgba(255,255,255,0.15)',
-  },
-  sizePill: {
-    position: 'absolute', bottom: 12, right: 12,
-    background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(8px)',
-    color: '#aaa', fontSize: 10, fontWeight: 600,
-    padding: '3px 9px', borderRadius: 20,
-    border: '1px solid rgba(255,255,255,0.1)',
-  },
+  const close = useCallback(() => setOpen(null), []);
+  const total = open ? lists[open.list].length : 0;
+  const step = useCallback((d) => {
+    setOpen((o) => (o ? { ...o, index: (o.index + d + total) % total } : o));
+  }, [total]);
 
-  /* CTA */
-  cta: {
-    maxWidth: 1400, margin: '60px auto 0', padding: '0 48px',
-    display: 'flex', alignItems: 'center', gap: 24,
-  },
-  ctaLine: { flex: 1, height: 1, background: 'rgba(255,255,255,0.07)' },
-  ctaBtn: {
-    display: 'inline-flex', alignItems: 'center',
-    padding: '15px 34px', background: ORANGE, borderRadius: 50,
-    color: '#fff', textDecoration: 'none', fontSize: 14, fontWeight: 700,
-    letterSpacing: '0.03em', whiteSpace: 'nowrap',
-    boxShadow: `0 8px 30px ${ORANGE}44`,
-  },
-};
+  const tabs = [
+    ['all', 'All work', null],
+    ['videos', 'Videos', videos.length],
+    ['sites', 'Websites', sites.length],
+    ['logos', 'Logos', logos.length],
+    ['designs', 'Social media', designs.length],
+  ].filter(([k, , n]) => k === 'all' || n > 0);
+  const show = (k) => tab === 'all' || tab === k;
+
+  const bodyRef = useRef(null);
+  const pick = (k) => {
+    setTab(k);
+    const top = bodyRef.current?.getBoundingClientRect().top;
+    if (top < 0) window.scrollTo({ top: window.scrollY + top - 90 });
+  };
+
+  // Hero wall: three columns of real reel covers.
+  const wall = videos.slice(0, 15);
+  const columns = [0, 1, 2].map((c) => wall.filter((_, i) => i % 3 === c)).filter((c) => c.length > 1);
+
+  return (
+    <div className={s.page}>
+      <header className={s.hero}>
+        <div className={s.heroText}>
+          <h1 className={NA}>Work that gets your business noticed</h1>
+          <p className={NA}>
+            Reels, websites, logos and social media designs we have made for our clients and for Creative Mind.
+          </p>
+          <div className={s.actions}>
+            <button type="button" className={`${NA} ${s.solid}`} onClick={() => { setTab('videos'); bodyRef.current?.scrollIntoView({ behavior: 'smooth' }); }}>
+              <Play /> Watch the videos
+            </button>
+            <a className={s.ghost} href={WHATSAPP} target="_blank" rel="noreferrer">WhatsApp us</a>
+          </div>
+          <ul className={s.counts}>
+            {tabs.slice(1).map(([k, label, n]) => (
+              <li key={k}><b>{n}</b> {label.toLowerCase()}</li>
+            ))}
+          </ul>
+        </div>
+        <div className={s.window} aria-hidden="true">
+          <div className={s.wall}>
+            {columns.map((col, c) => (
+              <div key={c} className={s.column}>
+                {[...col, ...col].map((v, i) => (
+                  <div key={i} className={s.frame}><Poster video={v} eager={i < 2} /></div>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+      </header>
+
+      <div ref={bodyRef} className={s.body}>
+        <div className={s.tabs} role="group" aria-label="Filter work">
+          <div>
+            {tabs.map(([k, label, n]) => (
+              <button key={k} type="button" className={NA} aria-pressed={tab === k} onClick={() => pick(k)}>
+                {label}{n !== null && <span>{n}</span>}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {!ready && <p className={`${NA} ${s.loading}`}>Loading our work…</p>}
+
+        {show('videos') && videos.length > 0 && (
+          <div className={s.block} id="reels">
+            <Heading title="Videos" note="Tap any reel to play it here.">
+              {videos.some((v) => v.client) && (
+                <div className={s.sub} role="group" aria-label="Filter videos">
+                  {[['all', 'All'], ['own', 'Creative Mind'], ['client', 'Client work']].map(([k, l]) => (
+                    <button key={k} type="button" className={NA} aria-pressed={videoTab === k} onClick={() => setVideoTab(k)}>{l}</button>
+                  ))}
+                </div>
+              )}
+            </Heading>
+            <div className={s.reels}>
+              {videoList.map((v, i) => (
+                <button key={v.id} type="button" className={`${NA} ${s.reel}`} onClick={() => setOpen({ list: 'videos', index: i })} aria-label={`Play video: ${v.title}`}>
+                  <span className={s.screen}>
+                    <Poster video={v} />
+                    <span className={s.play}><Play /></span>
+                  </span>
+                  <span className={s.name}>{v.title}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {show('sites') && sites.length > 0 && (
+          <div className={s.block}>
+            <Heading title="Websites" note="Live sites. Each one opens in a new tab." />
+            <div className={s.sites}>
+              {sites.map((i) => (
+                <a key={i.id} href={i.website_url} target="_blank" rel="noreferrer" className={s.site}>
+                  <span className={s.shot}>
+                    {/* Saved screenshot if we have one, otherwise an automatic preview. */}
+                    <img
+                      className={NA} alt="" loading="lazy" decoding="async"
+                      src={`/assets/imgs/sites/${hostOf(i.website_url)}.jpg`}
+                      onError={(e) => {
+                        const auto = `https://s.wordpress.com/mshots/v1/${encodeURIComponent(i.website_url)}?w=1200`;
+                        if (e.currentTarget.src !== auto) e.currentTarget.src = auto;
+                      }}
+                    />
+                  </span>
+                  <span className={s.siteName}>
+                    <b>{i.title || hostOf(i.website_url)}</b>
+                    <span>{hostOf(i.website_url)} ↗</span>
+                  </span>
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {show('logos') && logos.length > 0 && (
+          <div className={s.block}>
+            <Heading title="Logos" note="Marks and brand identities." />
+            <div className={s.logos}>
+              {logos.map((i, n) => (
+                <button key={i.id} type="button" className={`${NA} ${s.pic}`} onClick={() => setOpen({ list: 'logos', index: n })} aria-label={`View logo design ${n + 1}`}>
+                  <img className={NA} src={i.image_url} alt="" loading="lazy" decoding="async" />
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {show('designs') && designs.length > 0 && (
+          <div className={s.block}>
+            <Heading title="Social media" note="Posts, campaigns and creatives." />
+            <div className={s.masonry}>
+              {designs.slice(0, shown).map((i, n) => (
+                <button key={i.id} type="button" className={`${NA} ${s.pic}`} onClick={() => setOpen({ list: 'designs', index: n })} aria-label={`View social media design ${n + 1}`}>
+                  <img
+                    className={NA} src={i.thumbnail_url || i.image_url} alt="" loading="lazy" decoding="async"
+                    onError={(e) => { if (e.currentTarget.src !== i.image_url) e.currentTarget.src = i.image_url; }}
+                  />
+                </button>
+              ))}
+            </div>
+            {shown < designs.length && (
+              <button type="button" className={`${NA} ${s.more}`} onClick={() => setShown((x) => x + DESIGNS_STEP)}>
+                Show more designs ({designs.length - shown} left)
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+
+      <div className={s.cta}>
+        <h2 className={NA}>Want work like this for your business?</h2>
+        <p className={NA}>Tell us what you need on WhatsApp: {SITE.phone}</p>
+        <a className={s.solid} href={WHATSAPP} target="_blank" rel="noreferrer">Start on WhatsApp</a>
+      </div>
+
+      {current && (
+        <Viewer item={current} kind={open.list} index={open.index} total={total} onClose={close} onStep={step} />
+      )}
+    </div>
+  );
+}
+
+function Viewer({ item, kind, index, total, onClose, onStep }) {
+  const closeRef = useRef(null);
+  const boxRef = useRef(null);
+
+  useEffect(() => {
+    const before = document.activeElement;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    closeRef.current?.focus();
+    return () => { document.body.style.overflow = overflow; before?.focus?.(); };
+  }, []);
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose();
+      else if (e.key === 'ArrowRight') onStep(1);
+      else if (e.key === 'ArrowLeft') onStep(-1);
+      else if (e.key === 'Tab') {
+        const f = [...boxRef.current.querySelectorAll('button, a, iframe')];
+        const i = f.indexOf(document.activeElement);
+        if (e.shiftKey ? i <= 0 : i === f.length - 1) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); }
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose, onStep]);
+
+  const video = kind === 'videos';
+  return createPortal(
+    <div ref={boxRef} className={s.viewer} role="dialog" aria-modal="true" aria-label={video ? item.title : 'Design preview'} onClick={onClose}>
+      <button ref={closeRef} type="button" className={`${NA} ${s.close}`} onClick={onClose} aria-label="Close">✕</button>
+      {total > 1 && <button type="button" className={`${NA} ${s.prev}`} onClick={(e) => { e.stopPropagation(); onStep(-1); }} aria-label="Previous">‹</button>}
+      <div className={s.stage} onClick={(e) => e.stopPropagation()}>
+        {video ? (
+          <iframe
+            key={item.id} title={item.title}
+            className={item.portrait ? s.tall : s.wide}
+            src={`https://www.youtube.com/embed/${item.id}?autoplay=1&rel=0&playsinline=1`}
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerPolicy="strict-origin-when-cross-origin"
+            allowFullScreen
+          />
+        ) : (
+          <img key={item.id} className={NA} src={item.image_url} alt={`${item.category === 'Logo' ? 'Logo' : 'Social media'} design by Creative Mind IT Solutions`} />
+        )}
+        <div className={s.caption}>
+          <span>{video ? item.title : ''}</span>
+          {video && <a href={`https://www.youtube.com/shorts/${item.id}`} target="_blank" rel="noreferrer">YouTube ↗</a>}
+          <span>{index + 1} / {total}</span>
+        </div>
+      </div>
+      {total > 1 && <button type="button" className={`${NA} ${s.next}`} onClick={(e) => { e.stopPropagation(); onStep(1); }} aria-label="Next">›</button>}
+    </div>,
+    document.body
+  );
+}
