@@ -1,4 +1,5 @@
 'use client';
+import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 
@@ -16,13 +17,32 @@ const navItems = [
   { href: '/admin/settings', label: 'Settings', icon: '🔧', badge: null },
 ];
 
+// The screens used most from a phone; everything else is under More.
+const bottomTabs = [
+  { href: '/admin/dashboard', label: 'Home', icon: '⊞' },
+  { href: '/admin/portfolio', label: 'Portfolio', icon: '🖼️' },
+  { href: '/admin/portfolio/upload', label: 'Upload', icon: '＋', main: true },
+  { href: '/admin/messages', label: 'Messages', icon: '✉' },
+];
+
 export default function AdminSidebar({ onLogout, userEmail, userName, userPhoto }) {
   const pathname = usePathname();
+  const [open, setOpen] = useState(false);
 
-  const isActive = (href) => {
-    if (href === '/admin/dashboard') return pathname === '/admin/dashboard';
-    return pathname.startsWith(href);
-  };
+  // Close the phone drawer after navigating, and stop the page scrolling behind it.
+  useEffect(() => { setOpen(false); }, [pathname]);
+  useEffect(() => {
+    document.body.style.overflow = open ? 'hidden' : '';
+    return () => { document.body.style.overflow = ''; };
+  }, [open]);
+
+  // Paths arrive with a trailing slash. Only the closest match is active, so
+  // "Upload Images" does not light up "Portfolio" as well.
+  const clean = pathname.replace(/\/$/, '');
+  const current = [...navItems]
+    .sort((a, b) => b.href.length - a.href.length)
+    .find((i) => clean === i.href || clean.startsWith(`${i.href}/`));
+  const isActive = (href) => current?.href === href;
 
   // Google sign-in supplies a real name; email/password accounts often don't,
   // so fall back to a tidied-up version of the email's local part instead of
@@ -32,11 +52,33 @@ export default function AdminSidebar({ onLogout, userEmail, userName, userPhoto 
   const avatarLetter = (displayName || 'A')[0].toUpperCase();
 
   return (
-    <aside style={styles.sidebar}>
+    <>
+    {/* Phone / tablet header (hidden on desktop) */}
+    <header className="adm-mobbar">
+      <button type="button" className="adm-iconbtn" aria-label="Open menu" aria-expanded={open} onClick={() => setOpen(true)}>☰</button>
+      <img src="/assets/imgs/logo-light.png" alt="Creative Mind IT Solutions" className="adm-moblogo" />
+      <span className="adm-mobtitle">{current?.label || 'Admin'}</span>
+    </header>
+    {open && <div className="adm-backdrop" onClick={() => setOpen(false)} />}
+
+    {/* Phone bottom tabs (hidden on desktop) */}
+    <nav className="adm-tabs" aria-label="Quick navigation">
+      {bottomTabs.map((t) => (
+        <Link key={t.href} href={t.href} className={`adm-tab${clean === t.href ? ' on' : ''}${t.main ? ' main' : ''}`}>
+          <span className="adm-tabicon">{t.icon}</span>{t.label}
+        </Link>
+      ))}
+      <button type="button" className={`adm-tab${open ? ' on' : ''}`} onClick={() => setOpen(true)}>
+        <span className="adm-tabicon">☰</span>More
+      </button>
+    </nav>
+
+    <aside className={`adm-sidebar${open ? ' open' : ''}`} style={styles.sidebar}>
+      <button type="button" className="adm-iconbtn adm-close" aria-label="Close menu" onClick={() => setOpen(false)}>✕</button>
       {/* Logo */}
       <div style={styles.logoWrap}>
         <div style={styles.logoBox}>
-          <span style={{ color: '#fff', fontWeight: 800, fontSize: 15 }}>CM</span>
+          <img src="/admin-app/icon-192.png" alt="" style={{ width: '100%', height: '100%', borderRadius: 10 }} />
         </div>
         <div>
           <div style={styles.logoName}>CreativeMind</div>
@@ -92,6 +134,7 @@ export default function AdminSidebar({ onLogout, userEmail, userName, userPhoto 
         </button>
       )}
     </aside>
+    </>
   );
 }
 

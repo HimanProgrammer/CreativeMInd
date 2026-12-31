@@ -68,7 +68,7 @@ export default function SettingsPage() {
     <div style={s.layout}>
       <AdminSidebar onLogout={handleLogout} userEmail={user?.email} userName={user?.displayName} userPhoto={user?.photoURL} />
       <main style={s.main}>
-        <div style={s.topBar}>
+        <div className="adm-top" style={s.topBar}>
           <div>
             <h1 style={s.title}>Settings</h1>
             <p style={s.sub}>Manage your site configuration</p>
@@ -78,9 +78,9 @@ export default function SettingsPage() {
           )}
         </div>
 
-        <div style={s.grid}>
+        <div className="adm-1col" style={s.grid}>
           {/* Sidebar Nav */}
-          <div style={s.settingsNav}>
+          <div className="adm-setnav" style={s.settingsNav}>
             {GROUPS.map((g) => (
               <button key={g} onClick={() => setActiveGroup(g)}
                 style={{ ...s.navItem, ...(activeGroup === g ? s.navItemActive : {}) }}>
@@ -110,7 +110,7 @@ export default function SettingsPage() {
                 <h2 style={s.formCardTitle}>{activeGroup} Settings</h2>
               </div>
 
-              <div style={s.fieldsGrid}>
+              <div className="adm-1col" style={s.fieldsGrid}>
                 {activeKeys.map((sk) => (
                   <div key={sk.key} style={{ marginBottom: 18 }}>
                     <label style={s.label}>{sk.label}</label>
@@ -135,7 +135,7 @@ export default function SettingsPage() {
             {activeGroup === 'General' && (
               <div style={s.dangerCard}>
                 <div style={s.dangerTitle}>⚠️ Danger Zone</div>
-                <div style={s.dangerRow}>
+                <div className="adm-wrap" style={s.dangerRow}>
                   <div>
                     <div style={s.dangerLabel}>Sign Out</div>
                     <div style={s.dangerDesc}>Sign out of your admin account</div>

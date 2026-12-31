@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import AdminSidebar from '@/components/admin/AdminSidebar';
 import { useAuth } from '@/lib/authContext';
@@ -11,6 +11,11 @@ export default function MessagesPage() {
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState(null);
+  const detailRef = useRef(null);
+  // On phones the detail panel sits below the list, so bring it into view.
+  const showDetail = () => {
+    if (window.innerWidth <= 900) setTimeout(() => detailRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+  };
   const [filter, setFilter] = useState('all');
   const [deleting, setDeleting] = useState(null);
 
@@ -57,7 +62,7 @@ export default function MessagesPage() {
     <div style={s.layout}>
       <AdminSidebar onLogout={handleLogout} userEmail={user?.email} userName={user?.displayName} userPhoto={user?.photoURL} />
       <main style={s.main}>
-        <div style={s.topBar}>
+        <div className="adm-top" style={s.topBar}>
           <div>
             <h1 style={s.title}>Messages</h1>
             <p style={s.sub}>{unreadCount} unread · {messages.length} total</p>
@@ -65,7 +70,7 @@ export default function MessagesPage() {
         </div>
 
         {/* Filters */}
-        <div style={s.filters}>
+        <div className="adm-chips" style={s.filters}>
           {['all', 'unread', 'read'].map((f) => (
             <button key={f} onClick={() => setFilter(f)}
               style={filter === f ? { ...s.filterBtn, ...s.filterActive } : s.filterBtn}>
@@ -77,7 +82,7 @@ export default function MessagesPage() {
           ))}
         </div>
 
-        <div style={s.grid}>
+        <div className="adm-1col" style={s.grid}>
           {/* Message List */}
           <div style={s.list}>
             {filtered.length === 0 ? (
@@ -86,7 +91,7 @@ export default function MessagesPage() {
                 <p style={{ color: '#555' }}>No messages found.</p>
               </div>
             ) : filtered.map((msg) => (
-              <div key={msg.id} onClick={() => { setSelected(msg); markRead(msg.id, true); }}
+              <div key={msg.id} onClick={() => { setSelected(msg); markRead(msg.id, true); showDetail(); }}
                 style={{ ...s.msgCard, ...(selected?.id === msg.id ? s.msgCardActive : {}), opacity: msg.is_read ? 0.7 : 1 }}>
                 <div style={s.msgAvatar}>{(msg.name || 'A')[0].toUpperCase()}</div>
                 <div style={{ flex: 1, minWidth: 0 }}>
@@ -103,10 +108,10 @@ export default function MessagesPage() {
           </div>
 
           {/* Message Detail */}
-          <div style={s.detail}>
+          <div ref={detailRef} className="adm-detail" style={s.detail}>
             {selected ? (
               <>
-                <div style={s.detailHeader}>
+                <div className="adm-wrap adm-dethead" style={s.detailHeader}>
                   <div style={s.detailAvatar}>{(selected.name || 'A')[0].toUpperCase()}</div>
                   <div style={{ flex: 1 }}>
                     <div style={{ color: '#fff', fontWeight: 700, fontSize: 16 }}>{selected.name}</div>

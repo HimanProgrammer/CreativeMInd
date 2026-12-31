@@ -246,7 +246,7 @@ export default function ScraperPage() {
       <main style={s.main}>
 
         {/* Header */}
-        <div style={s.topBar}>
+        <div className="adm-top" style={s.topBar}>
           <div>
             <h1 style={s.title}>Image Extractor</h1>
             <p style={s.sub}>Scrape images from any website or your Behance profile</p>
@@ -266,7 +266,7 @@ export default function ScraperPage() {
         </div>
 
         {/* Tab Switcher */}
-        <div style={s.tabs}>
+        <div className="adm-chips" style={s.tabs}>
           <button onClick={() => setActiveTab('web')} style={{ ...s.tab, ...(activeTab === 'web' ? s.tabActive : {}) }}>
             🌐 Web Scraper
           </button>
@@ -279,8 +279,8 @@ export default function ScraperPage() {
         {/* ── WEB SCRAPER TAB ── */}
         {activeTab === 'web' && <>
         <div style={s.inputCard}>
-          <form onSubmit={handleScrape} style={s.inputRow}>
-            <div style={s.urlInputWrap}>
+          <form onSubmit={handleScrape} className="adm-stack" style={s.inputRow}>
+            <div className="adm-urlwrap" style={s.urlInputWrap}>
               <span style={s.urlIcon}>🌐</span>
               <input
                 ref={inputRef}
@@ -370,7 +370,7 @@ export default function ScraperPage() {
                 )}
 
                 {/* Image Grid */}
-                <div style={s.grid}>
+                <div className="adm-2col" style={s.grid}>
                   {images.map((img, i) => (
                     <div
                       key={i}
@@ -423,8 +423,8 @@ export default function ScraperPage() {
             {/* Behance Input Card */}
             <div style={s.inputCard}>
               <form onSubmit={handleBehanceFetch} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                <div style={s.inputRow}>
-                  <div style={s.urlInputWrap}>
+                <div className="adm-stack" style={s.inputRow}>
+                  <div className="adm-urlwrap" style={s.urlInputWrap}>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="#1769ff" style={{ flexShrink: 0 }}><path d="M22 7h-7V5h7v2zm1.726 10c-.442 1.297-2.029 3-5.101 3-3.074 0-5.564-1.729-5.564-5.675 0-3.91 2.325-5.92 5.466-5.92 3.082 0 4.964 1.782 5.375 4.426.078.506.109 1.188.095 2.14H15.97c.13 1.2.247 2.194 2.105 2.194.657 0 1.282-.3 1.394-.829h2.257zM15.97 13h4.908c-.07-1.099-.756-1.756-2.359-1.756-1.665 0-2.35.657-2.549 1.756zM7.337 11.854c0-1.16-.629-1.977-2.183-1.977H3v3.934h2.154c1.554 0 2.183-.797 2.183-1.957zm.629 4.966c0-1.34-.75-2.183-2.53-2.183H3V19h2.436c1.78 0 2.53-.843 2.53-2.18zM0 21V3h7.184c2.456 0 4.065 1.544 4.065 3.93 0 1.48-.584 2.562-1.75 3.273C11.044 10.826 12 12.132 12 14.053 12 16.9 10.13 21 6.817 21H0z"/></svg>
                     <input
                       value={bUsername}
@@ -545,7 +545,7 @@ export default function ScraperPage() {
                     </div>
                   )}
 
-                  <div style={s.grid}>
+                  <div className="adm-2col" style={s.grid}>
                     {bImages.map((img, i) => (
                       <div key={i} onClick={() => bToggle(i)} style={{ ...s.card, ...(bSelected.has(i) ? s.cardSelected : {}) }}>
                         <div style={{ ...s.checkbox, ...(bSelected.has(i) ? s.checkboxChecked : {}) }}>

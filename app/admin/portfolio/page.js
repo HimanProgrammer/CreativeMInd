@@ -583,12 +583,12 @@ export default function AdminPortfolio() {
 
       <main style={S.main}>
         {/* Top Bar */}
-        <div style={S.topBar}>
+        <div className="adm-top" style={S.topBar}>
           <div>
             <h1 style={S.pageTitle}>Portfolio</h1>
             <p style={S.pageSub}>{items.length} images total{selected.size > 0 ? ` · ${selected.size} selected` : ''}</p>
           </div>
-          <div style={{ display: 'flex', gap: 10 }}>
+          <div className="adm-topactions" style={{ display: 'flex', gap: 10 }}>
             {selected.size > 0 && (
               <>
                 <button
@@ -673,8 +673,8 @@ export default function AdminPortfolio() {
         {!tableError && (
           <>
             {/* Filters + Search + View Toggle */}
-            <div style={S.toolbar}>
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', flex: 1 }}>
+            <div className="adm-toolbar" style={S.toolbar}>
+              <div className="adm-chips" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', flex: 1 }}>
                 {['all', ...categories].map(cat => (
                   <button key={cat} onClick={() => setFilter(cat)}
                     style={filter === cat ? { ...S.filterBtn, ...S.filterBtnActive } : S.filterBtn}>
@@ -718,12 +718,12 @@ export default function AdminPortfolio() {
 
             {/* Grid View */}
             {view === 'grid' && filtered.length > 0 && (
-              <div style={S.grid}>
+              <div className="adm-pgrid" style={S.grid}>
                 {filtered.map(item => (
                   <div key={item.id} style={{ ...S.card, outline: selected.has(item.id) ? '2px solid #6c63ff' : 'none' }}>
                     <div style={S.imgWrap}>
-                      <img src={thumbSrc(item)} alt={item.title} style={S.img} onError={e => { e.target.onerror = null; e.target.src = PLACEHOLDER; }} />
-                      <div style={S.overlay} className="card-overlay">
+                      <img src={thumbSrc(item)} alt={item.title} style={S.img} loading="lazy" decoding="async" onError={e => { e.target.onerror = null; e.target.src = PLACEHOLDER; }} />
+                      <div className="card-overlay adm-actions" style={S.overlay}>
                         <button onClick={() => setPreviewItem(item)} style={S.overlayBtn}>👁 View</button>
                         <button onClick={() => setEditItem({ ...item })} style={S.overlayBtn}>✏️ Edit</button>
                         <button onClick={() => handleDelete(item)} disabled={deleting === item.id} style={{ ...S.overlayBtn, background: 'rgba(255,68,68,0.9)' }}>
@@ -758,8 +758,8 @@ export default function AdminPortfolio() {
 
             {/* List View */}
             {view === 'list' && filtered.length > 0 && (
-              <div style={S.listTable}>
-                <div style={S.listHeader}>
+              <div className="adm-list" style={S.listTable}>
+                <div className="adm-hide" style={S.listHeader}>
                   <span style={{ width: 30 }}><input type="checkbox" checked={selected.size === filtered.length} onChange={selectAll} /></span>
                   <span style={{ width: 60 }}>Image</span>
                   <span style={{ flex: 1 }}>Title</span>
@@ -769,7 +769,7 @@ export default function AdminPortfolio() {
                   <span style={{ width: 160 }}>Actions</span>
                 </div>
                 {filtered.map(item => (
-                  <div key={item.id} style={{ ...S.listRow, background: selected.has(item.id) ? 'rgba(108,99,255,0.1)' : '#1a1a2e' }}>
+                  <div key={item.id} className="adm-lrow" style={{ ...S.listRow, background: selected.has(item.id) ? 'rgba(108,99,255,0.1)' : '#1a1a2e' }}>
                     <span style={{ width: 30 }}><input type="checkbox" checked={selected.has(item.id)} onChange={() => toggleSelect(item.id)} /></span>
                     <span style={{ width: 60 }}>
                       <img src={thumbSrc(item)} alt="" style={{ width: 48, height: 36, objectFit: 'cover', borderRadius: 6 }} onError={e => { e.target.onerror = null; e.target.src = PLACEHOLDER; }} />
@@ -784,8 +784,8 @@ export default function AdminPortfolio() {
                         </a>
                       )}
                     </span>
-                    <span style={{ width: 80, color: '#666', fontSize: 12 }}>{item.file_size ? `${Math.round(item.file_size / 1024)}KB` : '—'}</span>
-                    <span style={{ width: 130, color: '#555', fontSize: 12 }}>{item.created_at ? new Date(item.created_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'}</span>
+                    <span className="adm-hide" style={{ width: 80, color: '#666', fontSize: 12 }}>{item.file_size ? `${Math.round(item.file_size / 1024)}KB` : '—'}</span>
+                    <span className="adm-hide" style={{ width: 130, color: '#555', fontSize: 12 }}>{item.created_at ? new Date(item.created_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'}</span>
                     <span style={{ width: 160, display: 'flex', gap: 6 }}>
                       <button onClick={() => setPreviewItem(item)} style={S.rowBtn}>👁</button>
                       <button onClick={() => setEditItem({ ...item })} style={S.rowBtn}>✏️</button>
@@ -804,7 +804,7 @@ export default function AdminPortfolio() {
       {/* Edit Modal */}
       {/* ── Auto-detect Social Media: review before applying ── */}
       {showAutoModal && (
-        <div style={S.modalBg} onClick={() => setShowAutoModal(false)}>
+        <div className="adm-modalbg" style={S.modalBg} onClick={() => setShowAutoModal(false)}>
           <div style={{ ...S.modal, maxWidth: 820, width: '92%' }} onClick={e => e.stopPropagation()}>
             <h3 style={{ color: '#fff', margin: '0 0 6px' }}>
               Auto-detected Social Media posts
@@ -857,7 +857,7 @@ export default function AdminPortfolio() {
       )}
 
       {editItem && (
-        <div style={S.modalBg} onClick={() => setEditItem(null)}>
+        <div className="adm-modalbg" style={S.modalBg} onClick={() => setEditItem(null)}>
           <div style={S.modal} onClick={e => e.stopPropagation()}>
             <h3 style={{ color: '#fff', margin: '0 0 20px' }}>Edit Image</h3>
             <img src={editItem.image_url} alt="" style={{ width: '100%', height: 180, objectFit: 'cover', borderRadius: 10, marginBottom: 20 }} />
@@ -987,7 +987,7 @@ export default function AdminPortfolio() {
 
       {/* Preview Modal */}
       {previewItem && (
-        <div style={S.modalBg} onClick={() => setPreviewItem(null)}>
+        <div className="adm-modalbg" style={S.modalBg} onClick={() => setPreviewItem(null)}>
           <div style={{ ...S.modal, maxWidth: 800, background: '#0d0d1a' }} onClick={e => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
               <h3 style={{ color: '#fff', margin: 0 }}>{previewItem.title || 'Untitled'}</h3>
@@ -1021,7 +1021,7 @@ export default function AdminPortfolio() {
 
       {/* Duplicates Modal */}
       {dupModal && (
-        <div style={S.modalBg} onClick={() => setDupModal(false)}>
+        <div className="adm-modalbg" style={S.modalBg} onClick={() => setDupModal(false)}>
           <div style={{ ...S.modal, maxWidth: 640 }} onClick={e => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
               <h3 style={{ color: '#fff', margin: 0 }}>🔁 Duplicate Images</h3>

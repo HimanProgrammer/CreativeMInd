@@ -318,7 +318,7 @@ export default function UploadPortfolio() {
       />
 
       <main style={S.main}>
-        <div style={S.topBar}>
+        <div className="adm-top" style={S.topBar}>
           <div>
             <h1 style={S.pageTitle}>Upload Portfolio</h1>
             <p style={S.pageSub}>Images auto-compressed to WebP · Videos stored directly</p>
@@ -336,10 +336,10 @@ export default function UploadPortfolio() {
           </div>
         )}
 
-        <div style={S.card}>
+        <div className="adm-card" style={S.card}>
 
           {/* ── Fields Row ── */}
-          <div style={S.fieldsRow}>
+          <div className="adm-fields" style={S.fieldsRow}>
             <div style={S.fieldCol}>
               <label style={S.lbl}>Title <span style={S.opt}>(optional)</span></label>
               <input value={title} onChange={e => setTitle(e.target.value)} placeholder="Leave blank to use filename" style={S.inp} />
@@ -406,7 +406,7 @@ export default function UploadPortfolio() {
           <div style={S.divider} />
 
           {/* ── Two Drop Zones ── */}
-          <div style={S.zonesRow}>
+          <div className="adm-1col" style={S.zonesRow}>
 
             {/* Images Zone */}
             <div style={S.zoneWrap}>
@@ -417,7 +417,7 @@ export default function UploadPortfolio() {
                 onClick={() => imgInputRef.current?.click()}
               >
                 <div style={{ fontSize: 40, marginBottom: 10 }}>🖼️</div>
-                <p style={S.zoneTitle}>Drop Images Here</p>
+                <p style={S.zoneTitle}><span className="adm-desk">Drop Images Here</span><span className="adm-mob">Tap to choose photos</span></p>
                 <p style={S.zoneSub}>JPG · PNG · WebP</p>
                 <input ref={imgInputRef} type="file" multiple accept="image/*" onChange={e => addImages(e.target.files)} style={{ display: 'none' }} />
               </div>

@@ -90,14 +90,14 @@ export default function BlogPage() {
       <div style={s.layout}>
         <AdminSidebar onLogout={handleLogout} userEmail={user?.email} userName={user?.displayName} userPhoto={user?.photoURL} />
         <main style={s.main}>
-          <div style={s.topBar}>
+          <div className="adm-top" style={s.topBar}>
             <div>
               <h1 style={s.title}>{editId ? 'Edit Post' : 'New Blog Post'}</h1>
             </div>
             <button onClick={() => setView('list')} style={s.backBtn}>← Back to Posts</button>
           </div>
 
-          <div style={s.editorGrid}>
+          <div className="adm-1col" style={s.editorGrid}>
             <div style={s.editorMain}>
               <div style={{ marginBottom: 16 }}>
                 <input value={form.title} onChange={(e) => { set('title')(e); if (!editId) setForm((f) => ({ ...f, slug: genSlug(e.target.value) })); }}
@@ -160,7 +160,7 @@ export default function BlogPage() {
     <div style={s.layout}>
       <AdminSidebar onLogout={handleLogout} userEmail={user?.email} userName={user?.displayName} userPhoto={user?.photoURL} />
       <main style={s.main}>
-        <div style={s.topBar}>
+        <div className="adm-top" style={s.topBar}>
           <div>
             <h1 style={s.title}>Blog Posts</h1>
             <p style={s.sub}>{posts.length} posts · {posts.filter((p) => p.status === 'published').length} published</p>
@@ -168,7 +168,7 @@ export default function BlogPage() {
           <button onClick={openNew} style={s.addBtn}>+ New Post</button>
         </div>
 
-        <div style={s.filters}>
+        <div className="adm-chips" style={s.filters}>
           {['all', 'published', 'draft'].map((f) => (
             <button key={f} onClick={() => setFilter(f)}
               style={filter === f ? { ...s.filterBtn, ...s.filterActive } : s.filterBtn}>
@@ -187,7 +187,7 @@ export default function BlogPage() {
         ) : (
           <div style={s.postList}>
             {filtered.map((post) => (
-              <div key={post.id} style={s.postRow}>
+              <div key={post.id} className="adm-wrap adm-post" style={s.postRow}>
                 {post.cover_url && (
                   <img src={post.cover_url} alt={post.title} style={s.postThumb} />
                 )}

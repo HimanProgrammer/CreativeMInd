@@ -127,7 +127,7 @@ export default function AdminDashboard() {
       <main style={{ marginLeft: 250, flex: 1, padding: '32px 36px', overflowX: 'hidden' }}>
 
         {/* Top Bar */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 36 }}>
+        <div className="adm-top" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 36 }}>
           <div>
             <h1 style={{ color: '#fff', fontSize: 26, fontWeight: 800, margin: '0 0 4px', letterSpacing: '-0.02em' }}>
               Dashboard
@@ -160,7 +160,7 @@ export default function AdminDashboard() {
         </div>
 
         {/* Stat Cards */}
-        <div style={{
+        <div className="adm-2col adm-stats" style={{
           display: 'grid',
           gridTemplateColumns: 'repeat(4, 1fr)',
           gap: 20, marginBottom: 32,
@@ -216,7 +216,7 @@ export default function AdminDashboard() {
           <h2 style={{ color: '#fff', fontSize: 16, fontWeight: 700, margin: '0 0 20px' }}>
             Quick Actions
           </h2>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: 12 }}>
+          <div className="adm-3col" style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: 12 }}>
             {QUICK_ACTIONS.map((a) => (
               <Link key={a.href} href={a.href} style={{
                 display: 'flex', flexDirection: 'column', alignItems: 'center',
@@ -247,7 +247,7 @@ export default function AdminDashboard() {
         {/* Google Analytics Panel */}
         <AnalyticsPanel />
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 340px', gap: 24 }}>
+        <div className="adm-1col" style={{ display: 'grid', gridTemplateColumns: '1fr 340px', gap: 24 }}>
 
           {/* Recent Portfolio Images */}
           <div style={{
@@ -281,7 +281,7 @@ export default function AdminDashboard() {
                 </Link>
               </div>
             ) : (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12 }}>
+              <div className="adm-2col" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12 }}>
                 {recentImages.map((img) => (
                   <div key={img.id} style={{
                     background: '#111', borderRadius: 10, overflow: 'hidden',
@@ -392,11 +392,6 @@ export default function AdminDashboard() {
         </div>
       </main>
 
-      <style>{`
-        @media (max-width: 1200px) {
-          main { margin-left: 0 !important; padding: 24px !important; }
-        }
-      `}</style>
     </div>
   );
 }

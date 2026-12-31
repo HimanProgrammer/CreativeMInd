@@ -82,10 +82,10 @@ export default function AboutPage() {
         userPhoto={user?.photoURL || user?.user_metadata?.avatar_url}
       />
 
-      <main style={{ marginLeft:250, flex:1, minHeight:'100vh', background:'#0a0a14' }}>
+      <main className="adm-flush" style={{ marginLeft:250, flex:1, minHeight:'100vh', background:'#0a0a14' }}>
 
         {/* Top banner */}
-        <div style={{
+        <div className="adm-pad" style={{
           background:'linear-gradient(135deg, #0f0f2a 0%, #13132b 50%, #0f0f2a 100%)',
           borderBottom:'1px solid rgba(255,255,255,0.06)',
           padding:'32px 40px 28px',
@@ -117,10 +117,10 @@ export default function AboutPage() {
           </div>
         </div>
 
-        <div style={{ padding:'32px 40px' }}>
+        <div className="adm-pad" style={{ padding:'32px 40px' }}>
 
           {/* Tab bar */}
-          <div style={{ display:'flex', gap:4, marginBottom:28, background:'rgba(255,255,255,0.03)', borderRadius:12, padding:5, width:'fit-content', border:'1px solid rgba(255,255,255,0.06)' }}>
+          <div className="adm-chips" style={{ display:'flex', gap:4, marginBottom:28, background:'rgba(255,255,255,0.03)', borderRadius:12, padding:5, width:'fit-content', border:'1px solid rgba(255,255,255,0.06)' }}>
             {[
               { key:'company', icon:'🏢', label:'Company' },
               { key:'stats',   icon:'📊', label:'Stats' },
@@ -198,7 +198,7 @@ export default function AboutPage() {
               {tab === 'stats' && (
                 <>
                   <Card title="Numbers That Impress" icon="🔢" subtitle="Shown as animated counters on your homepage and About page">
-                    <div style={{ display:'grid', gridTemplateColumns:'repeat(2,1fr)', gap:16 }}>
+                    <div className="adm-1col" style={{ display:'grid', gridTemplateColumns:'repeat(2,1fr)', gap:16 }}>
                       {[
                         { key:'total_projects', icon:'✅', label:'Projects Completed', color:'#6c63ff', placeholder:'250+' },
                         { key:'happy_clients',  icon:'😊', label:'Happy Clients',      color:'#e040fb', placeholder:'180+' },
@@ -233,7 +233,7 @@ export default function AboutPage() {
 
                   {/* Live preview */}
                   <Card title="Live Preview" icon="👁️" subtitle="How it looks on website">
-                    <div style={{ display:'grid', gridTemplateColumns:'repeat(4,1fr)', gap:12 }}>
+                    <div className="adm-2col" style={{ display:'grid', gridTemplateColumns:'repeat(4,1fr)', gap:12 }}>
                       {[
                         { label:'Projects', val:form.total_projects||'—', icon:'✅', g:'linear-gradient(135deg,#6c63ff,#4f46e5)' },
                         { label:'Clients',  val:form.happy_clients ||'—', icon:'😊', g:'linear-gradient(135deg,#e040fb,#9c27b0)' },
@@ -296,7 +296,7 @@ export default function AboutPage() {
               )}
 
               {/* Save bar */}
-              <div style={{
+              <div className="adm-wrap" style={{
                 display:'flex', alignItems:'center', gap:14,
                 padding:'18px 24px',
                 background:'rgba(255,255,255,0.03)',
@@ -354,7 +354,7 @@ function Card({ title, icon, subtitle, children }) {
 }
 
 function Grid({ cols, children }) {
-  return <div style={{ display:'grid', gridTemplateColumns:`repeat(${cols},1fr)`, gap:20 }}>{children}</div>;
+  return <div className="adm-1col" style={{ display:'grid', gridTemplateColumns:`repeat(${cols},1fr)`, gap:20 }}>{children}</div>;
 }
 
 function Field({ label, required, children }) {

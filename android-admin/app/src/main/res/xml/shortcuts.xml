@@ -1,0 +1,11 @@
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="upload" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/sc_upload">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.creativemind.admin" android:targetClass="com.google.androidbrowserhelper.trusted.LauncherActivity" android:data="https://creativemind-zeta.vercel.app/admin/portfolio/upload/" />
+    </shortcut>
+    <shortcut android:shortcutId="messages" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/sc_messages">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.creativemind.admin" android:targetClass="com.google.androidbrowserhelper.trusted.LauncherActivity" android:data="https://creativemind-zeta.vercel.app/admin/messages/" />
+    </shortcut>
+    <shortcut android:shortcutId="portfolio" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/sc_portfolio">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.creativemind.admin" android:targetClass="com.google.androidbrowserhelper.trusted.LauncherActivity" android:data="https://creativemind-zeta.vercel.app/admin/portfolio/" />
+    </shortcut>
+</shortcuts>
