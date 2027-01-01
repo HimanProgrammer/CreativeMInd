@@ -1,3 +1,4 @@
+import { FAQS } from '@/common/faqs';
 import React from 'react';
 
 const STEPS = [
@@ -27,24 +28,6 @@ const STEPS = [
   },
 ];
 
-const FAQS = [
-  {
-    q: 'How long does a typical project take?',
-    a: 'A branding project takes 2–3 weeks. A website 4–6 weeks. A mobile app 8–16 weeks depending on features. We\'ll give you an accurate timeline after the discovery call.',
-  },
-  {
-    q: 'Do you work with startups or only established businesses?',
-    a: 'Both. We love helping startups find their identity and launch fast. We also help established businesses modernise their tech stack and digital presence.',
-  },
-  {
-    q: 'What technologies do you use?',
-    a: 'Next.js, React, Flutter, Firebase, Supabase, Node.js, and Tailwind CSS are our core stack. We choose the right tool for each project — not just our favourites.',
-  },
-  {
-    q: 'Can you handle both design and development?',
-    a: 'Yes — that\'s our biggest strength. One team owns strategy, design, and development end-to-end. No miscommunication between agency and dev shop.',
-  },
-];
 
 function Feat() {
   return (

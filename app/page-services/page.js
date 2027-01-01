@@ -11,7 +11,8 @@ import Testimonials from '@/components/home-digital-agency/Testimonials';
 import Blog from '@/components/home-digital-agency/Blog';
 
 export const metadata = {
-  title: 'Services - CreativeMind IT Solutions',
+  title: 'Website, App, Branding and Marketing Services',
+  description: 'Website development, mobile apps, SEO, social media marketing, UI/UX and branding for businesses in Pune and across India.',
   icons: {
     icon: '/assets/imgs/favicon.ico',
     shortcut: '/assets/imgs/favicon.ico',

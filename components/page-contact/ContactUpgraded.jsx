@@ -1,7 +1,8 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { SITE } from '@/lib/siteConfig';
+import { PLANS, getPlan, planLabel, pagesLabel, PAGES_MAX } from '@/lib/plans';
 import { rtdb } from '@/lib/firebase';
 import { ref, push, serverTimestamp } from 'firebase/database';
 
@@ -13,7 +14,7 @@ const MUTE = '#6b7280';
 const FORMSUBMIT_EMAIL = 'hb.1991graphicwebsitedesign@gmail.com';
 const FORMSUBMIT_URL = `https://formsubmit.co/ajax/${FORMSUBMIT_EMAIL}`;
 
-const EMPTY = { name: '', email: '', phone: '', subject: '', message: '' };
+const EMPTY = { name: '', email: '', phone: '', subject: '', message: '', plan: '' };
 
 const METHODS = [
   {
@@ -37,6 +38,19 @@ export default function ContactUpgraded() {
   const [form, setForm] = useState(EMPTY);
   const [status, setStatus] = useState(null); // null | 'sending' | 'ok' | 'err'
   const [error, setError] = useState('');
+  const [needs, setNeeds] = useState(''); // what the visitor chose on the package picker
+
+  // Arriving from a pricing card: /page-contact/?plan=starter
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const picked = getPlan(q.get('plan'));
+    if (!picked) return;
+    const pages = Math.min(PAGES_MAX, Math.max(0, parseInt(q.get('pages'), 10) || 0));
+    setNeeds([pages && pagesLabel(pages), q.get('features') && 'shop, booking or app features'].filter(Boolean).join(', '));
+    setForm((f) => ({ ...f, plan: picked.id, subject: f.subject || 'Website Development' }));
+  }, []);
+
+  const plan = getPlan(form.plan);
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
@@ -45,7 +59,10 @@ export default function ContactUpgraded() {
     setError('');
     const name = form.name.trim();
     const email = form.email.trim();
-    const message = form.message.trim();
+    const note = form.message.trim();
+    // The plan is part of the message, so it reaches both the email and the
+    // admin inbox. With a plan selected, writing a message is optional.
+    const message = plan ? `Selected: ${planLabel(plan)}${needs ? `\nNeeds: ${needs}` : ''}${note ? `\n\n${note}` : ''}` : note;
 
     if (!name || !email || !message) {
       setStatus('err'); setError('Please fill in your name, email and message.');
@@ -68,7 +85,7 @@ export default function ContactUpgraded() {
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
           name, email, phone, service, message,
-          _subject: `New enquiry from ${name} — CreativeMind website`,
+          _subject: `${plan ? `${plan.name} plan` : 'New'} enquiry from ${name} — CreativeMind website`,
           _template: 'table',
           _captcha: 'false',
         }),
@@ -88,8 +105,12 @@ export default function ContactUpgraded() {
 
     // Fire both; the message is "sent" if EITHER the email or the database
     // write succeeds, so one service being down never blocks the user.
-    const results = await Promise.allSettled([sendEmail(), saveRtdb()]);
-    const anyOk = results.some((r) => r.status === 'fulfilled');
+    // The time limit matters: a Firebase write never settles while its server is
+    // unreachable, which would leave the button on "Sending…" forever.
+    const limit = (p) =>
+      Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('Timed out')), 12000))]);
+    const anyOk = await Promise.any([limit(sendEmail()), limit(saveRtdb())])
+      .then(() => true, () => false);
 
     if (anyOk) {
       setStatus('ok');
@@ -171,7 +192,7 @@ export default function ContactUpgraded() {
         </aside>
 
         {/* Right: the form */}
-        <div style={S.formCard}>
+        <div id="enquiry" style={S.formCard}>
           {status === 'ok' ? (
             <div style={S.success}>
               <div style={{ fontSize: 46, marginBottom: 12 }}>✅</div>
@@ -195,8 +216,21 @@ export default function ContactUpgraded() {
                   </select>
                 </div>
               </div>
+              <div style={{ marginBottom: 16 }}>
+                <label style={S.label} htmlFor="cu-plan">Plan</label>
+                <select id="cu-plan" value={form.plan} onChange={(e) => { setNeeds(''); set('plan')(e); }} disabled={status === 'sending'} style={S.input}>
+                  <option value="">Not sure yet</option>
+                  {PLANS.map((p) => <option key={p.id} value={p.id}>{planLabel(p)}</option>)}
+                </select>
+                {plan && (
+                  <p style={S.planNote} role="status">
+                    <strong>✓ {planLabel(plan)} selected.</strong> {plan.features.join(' · ')}
+                    {needs && <><br />You need: {needs}</>}
+                  </p>
+                )}
+              </div>
               <div style={{ marginTop: 4 }}>
-                <label style={S.label}>Message *</label>
+                <label style={S.label}>{plan ? 'Message (optional)' : 'Message *'}</label>
                 <textarea value={form.message} onChange={set('message')} rows={5}
                   placeholder="Tell us about your project…" disabled={status === 'sending'}
                   style={{ ...S.input, resize: 'vertical', minHeight: 120 }} />
@@ -274,7 +308,8 @@ const S = {
   socialRow: { display: 'flex', gap: 12 },
   socialBtn: { width: 42, height: 42, borderRadius: 12, background: '#f4f4f7', border: '1px solid #ececf3', color: INK, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, textDecoration: 'none' },
 
-  formCard: { background: '#fff', border: '1px solid #ececf3', borderRadius: 20, padding: 'clamp(22px,3vw,34px)', boxShadow: '0 20px 50px rgba(20,20,43,0.07)' },
+  planNote: { margin: '10px 0 0', padding: '10px 14px', background: '#fff4ef', border: '1px solid #fbd0bf', borderRadius: 10, fontSize: 13.5, lineHeight: 1.6, color: INK },
+  formCard: { scrollMarginTop: 100, background: '#fff', border: '1px solid #ececf3', borderRadius: 20, padding: 'clamp(22px,3vw,34px)', boxShadow: '0 20px 50px rgba(20,20,43,0.07)' },
   row2: { display: 'flex', gap: 16, marginBottom: 16 },
   label: { display: 'block', fontSize: 12.5, fontWeight: 600, color: '#4b5563', marginBottom: 7 },
   input: { width: '100%', padding: '12px 14px', background: '#f9f9fb', border: '1px solid #e5e5ee', borderRadius: 10, color: INK, fontSize: 14.5, outline: 'none', boxSizing: 'border-box', fontFamily: 'inherit' },

@@ -1,104 +1,95 @@
 'use client';
 import React, { useState } from 'react';
+import { PLANS, PAGES_MAX, pagesLabel, planFor, getPlan, planHref, planWhatsApp } from '@/lib/plans';
 
-const plans = [
-  {
-    name: 'Starter',
-    desc: 'Perfect for small businesses',
-    monthly: '14,999',
-    yearly: '11,999',
-    features: ['5 Pages Website', 'Responsive Design', 'Basic SEO', 'Support'],
-    popular: false,
-    cta: 'GET STARTED',
-    href: '/page-contact',
-  },
-  {
-    name: 'Business',
-    desc: 'Best for growing businesses',
-    monthly: '24,999',
-    yearly: '19,999',
-    features: ['Up to 15 Pages', 'Responsive Design', 'Advanced SEO', 'Priority Support'],
-    popular: true,
-    cta: 'GET STARTED',
-    href: '/page-contact',
-  },
-  {
-    name: 'Custom',
-    desc: 'For complex & custom solutions',
-    monthly: null,
-    yearly: null,
-    features: ['Unlimited Pages', 'Custom Features', 'Dedicated Support', 'Scalable Solution'],
-    popular: false,
-    cta: 'CONTACT US',
-    href: '/page-contact',
-  },
-];
+// Class names start with "pk-" and avoid words like "card" or "btn", which the
+// site-wide GlobalScrollReveal looks for and hides until scrolled to.
+const Price = ({ plan }) => (plan.price
+  ? <><span className="pk-cur">₹</span>{plan.price}<small>/project</small></>
+  : <>Let&apos;s Talk</>);
 
-export default function Pricing() {
-  const [yearly, setYearly] = useState(false);
+export default function Pricing({ as: Heading = 'h2' }) {
+  const [pages, setPages] = useState(8);
+  const [features, setFeatures] = useState(false);
+  const [picked, setPicked] = useState('business');
+  const plan = getPlan(picked);
+
+  const update = (n, f) => { setPages(n); setFeatures(f); setPicked(planFor(n, f).id); };
+
+  // Tapping a plan moves the slider to fit it, so the two never disagree.
+  const choose = (p) => {
+    setPicked(p.id);
+    if (p.id === 'custom') { if (!features) setPages(PAGES_MAX); return; }
+    setFeatures(false);
+    if (planFor(pages, false).id !== p.id) setPages(p.maxPages);
+  };
 
   return (
-    <section className="rd-section rd-pricing">
+    <section id="pricing" className="rd-section rd-pricing">
       <div className="container">
-        <div className="row align-items-end mb-10">
-          <div className="col-lg-6">
-            <p className="rd-section-tag">PRICING PLANS</p>
-            <h2 className="rd-section-title">
-              Simple, Transparent <span>Pricing</span>
-            </h2>
+        <p className="rd-section-tag">PACKAGES</p>
+        <Heading className="rd-section-title">Find your <span>package</span></Heading>
+        <p className="rd-pricing-sub">Slide to the number of pages you need. The right package lights up.</p>
+
+        <div className="pk-tool">
+          <div className="pk-ask">
+            <label htmlFor="pk-pages">How many pages does your website need?</label>
+            <output htmlFor="pk-pages" className="pk-count">{pagesLabel(pages)}</output>
+            <input
+              id="pk-pages" type="range" min="1" max={PAGES_MAX} value={pages}
+              aria-valuetext={`${pagesLabel(pages)}, ${plan.name} package`}
+              style={{ '--fill': `${((pages - 1) / (PAGES_MAX - 1)) * 100}%` }}
+              onChange={(e) => update(Number(e.target.value), features)}
+            />
+            <label className="pk-extra">
+              <input type="checkbox" checked={features} onChange={(e) => update(pages, e.target.checked)} />
+              I also need an online shop, booking or an app
+            </label>
           </div>
-          <div className="col-lg-6">
-            <div className="rd-pricing-toggle">
-              <span className={`rd-toggle-label${!yearly ? ' active' : ''}`}>MONTHLY</span>
-              <div
-                className={`rd-toggle-switch${yearly ? ' yearly' : ''}`}
-                onClick={() => setYearly(!yearly)}
-              />
-              <span className={`rd-toggle-label${yearly ? ' active' : ''}`}>YEARLY</span>
-              {yearly && <span className="rd-save-badge">Save up to 20%</span>}
-            </div>
+          <div className="pk-site" aria-hidden="true">
+            {Array.from({ length: PAGES_MAX }, (_, i) => (
+              <i key={i} className={i < pages ? 'on' : ''} style={{ '--i': i % 5 }}><b /><b /><b /></i>
+            ))}
           </div>
         </div>
 
-        <div className="row g-4 align-items-stretch">
-          {plans.map((plan, i) => (
-            <div key={i} className="col-lg-4 col-md-6 d-flex">
-              <div className={`rd-pricing-card w-100${plan.popular ? ' popular' : ''}`}>
-                {plan.popular && (
-                  <div className="rd-popular-badge">Most Popular</div>
-                )}
-                <div className="rd-plan-name">{plan.name}</div>
-                <div className="rd-plan-desc">{plan.desc}</div>
-
-                <div className="rd-plan-price">
-                  {plan.monthly ? (
-                    <>
-                      <span className="rd-price-currency">₹</span>
-                      <span className="rd-price-amount">
-                        {yearly ? plan.yearly : plan.monthly}
-                      </span>
-                      <span className="rd-price-period">/project</span>
-                    </>
-                  ) : (
-                    <span style={{ fontSize: 32, fontWeight: 800, color: '#1a1a2e' }}>
-                      Let&apos;s Talk
-                    </span>
-                  )}
-                </div>
-
-                <ul className="rd-plan-features">
-                  {plan.features.map((f, j) => (
-                    <li key={j}>
-                      <i className="fas fa-check-circle"></i>
-                      {f}
-                    </li>
-                  ))}
+        <div className="pk-wrap">
+        <div className="pk-plans" role="radiogroup" aria-label="Packages">
+          {PLANS.map((p) => {
+            const on = p.id === picked;
+            return (
+              <div key={p.id} className={`pk-plan${on ? ' on' : ''}`} onClick={() => choose(p)}>
+                <label className="pk-top">
+                  <input type="radio" name="pk-plan" checked={on} onChange={() => choose(p)} />
+                  <span className="pk-tick" aria-hidden="true" />
+                  <span className="pk-name">{p.name}{p.popular && <em>Most popular</em>}</span>
+                  <span className="pk-desc">{p.desc}</span>
+                  <span className="pk-price"><Price plan={p} /></span>
+                </label>
+                <ul className="pk-list">
+                  {p.features.map((f) => <li key={f}><i className="fas fa-check-circle" aria-hidden="true"></i>{f}</li>)}
                 </ul>
-
-                <a href={plan.href} className="rd-btn-plan">{plan.cta}</a>
+                <div className="pk-go">
+                  {on
+                    ? <a className="pk-main" href={planHref(p, pages, features)}>Continue with {p.name}</a>
+                    : <button type="button" className="pk-main no-anim">Select {p.name}</button>}
+                  <a className="pk-wa" href={planWhatsApp(p, on ? pages : 0, on && features)} target="_blank" rel="noreferrer">
+                    <i className="fab fa-whatsapp" aria-hidden="true"></i> Ask on WhatsApp
+                  </a>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
+        </div>
+
+        {/* Phones and tablets: the choice stays in reach while scrolling the packages. */}
+        <div className="pk-bar">
+          <span><b>{plan.name}</b>{plan.price ? `₹${plan.price}` : 'Let\'s Talk'}</span>
+          <a className="pk-wa" href={planWhatsApp(plan, pages, features)} target="_blank" rel="noreferrer" aria-label={`Ask about ${plan.name} on WhatsApp`}>
+            <i className="fab fa-whatsapp" aria-hidden="true"></i>
+          </a>
+          <a className="pk-main" href={planHref(plan, pages, features)}>Continue</a>
+        </div>
         </div>
       </div>
     </section>

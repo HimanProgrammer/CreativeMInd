@@ -8,12 +8,14 @@ import Intro from '@/components/page-services-details/Intro';
 import Feat from '@/components/page-services-details/Feat';
 
 export const metadata = {
-  title: 'Service Details - CreativeMind IT Solutions',
+  title: 'How We Work: Services and Process',
+  description: 'Our services and the four steps from first call to launch: strategy, design, development and growth.',
   icons: {
     icon: '/assets/imgs/favicon.ico',
     shortcut: '/assets/imgs/favicon.ico',
     other: generateStylesheetObject([
       '/assets/css/plugins.css',
+      '/assets/css/style.css',
       '/assets/css/redesign.css',
     ]),
   },

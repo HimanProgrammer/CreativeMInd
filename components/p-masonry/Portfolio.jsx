@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom';
 import { supabase } from '@/lib/supabase';
 import { SITE } from '@/lib/siteConfig';
+import { INSTAGRAM_REELS } from '@/common/instagramReels';
 import s from './work.module.css';
 
 // "no-anim" keeps the site-wide GlobalScrollReveal from hiding elements here.
@@ -28,15 +29,20 @@ function toVideo(i) {
       ? i.thumbnail_url
       : `https://i.ytimg.com/vi/${id}/oardefault.jpg`,
     client: (i.tags || []).includes('client work'),
+    date: i.created_at || '',
     portrait: !/watch\?v=|youtu\.be\//.test(i.video_url),
   };
 }
+
+const IG_VIDEOS = INSTAGRAM_REELS.map((r) => ({
+  ...r, instagram: true, portrait: true, client: false, poster: `/assets/imgs/reels/${r.id}.jpg`,
+}));
 
 // YouTube answers a missing vertical thumbnail with a tiny grey picture, so a
 // 120px-wide result means "use the standard thumbnail instead".
 function Poster({ video, eager }) {
   const ref = useRef(null);
-  const fallback = `https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`;
+  const fallback = video.instagram ? video.poster : `https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`;
   const check = (el) => {
     if (el && el.complete && el.naturalWidth <= 120 && el.src !== fallback) el.src = fallback;
   };
@@ -108,10 +114,11 @@ export default function Portfolio({ initialItems = [] }) {
         const known = ids.has(r.id) || [...titles].some((x) => x && (t.startsWith(x.slice(0, 18)) || x.startsWith(t)));
         return !known;
       })
-      .map((r) => toVideo({ title: r.title.replace(/\s*#\w+/g, ''), video_url: r.url }));
+      .map((r) => toVideo({ title: r.title.replace(/\s*#\w+/g, ''), video_url: r.url, created_at: r.published }));
     const pics = items.filter((i) => !i.video_url && !i.website_url && i.image_url?.startsWith('http'));
     return {
-      videos: [...fresh, ...saved],
+      // Newest first, wherever the reel lives.
+      videos: [...fresh, ...saved, ...IG_VIDEOS].sort((a, b) => b.date.localeCompare(a.date)),
       sites: items.filter((i) => i.website_url),
       logos: pics.filter((i) => i.category === 'Logo'),
       designs: pics.filter((i) => i.category !== 'Logo'),
@@ -332,7 +339,9 @@ function Viewer({ item, kind, index, total, onClose, onStep }) {
           <iframe
             key={item.id} title={item.title}
             className={item.portrait ? s.tall : s.wide}
-            src={`https://www.youtube.com/embed/${item.id}?autoplay=1&rel=0&playsinline=1`}
+            src={item.instagram
+              ? `https://www.instagram.com/reel/${item.id}/embed/`
+              : `https://www.youtube.com/embed/${item.id}?autoplay=1&rel=0&playsinline=1`}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             referrerPolicy="strict-origin-when-cross-origin"
             allowFullScreen
@@ -342,7 +351,11 @@ function Viewer({ item, kind, index, total, onClose, onStep }) {
         )}
         <div className={s.caption}>
           <span>{video ? item.title : ''}</span>
-          {video && <a href={`https://www.youtube.com/shorts/${item.id}`} target="_blank" rel="noreferrer">YouTube ↗</a>}
+          {video && (
+            <a href={item.instagram ? `https://www.instagram.com/reel/${item.id}/` : `https://www.youtube.com/shorts/${item.id}`} target="_blank" rel="noreferrer">
+              {item.instagram ? 'Instagram' : 'YouTube'} ↗
+            </a>
+          )}
           <span>{index + 1} / {total}</span>
         </div>
       </div>

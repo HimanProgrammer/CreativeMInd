@@ -2,27 +2,23 @@
 import React, { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 
-// Fallback static data if Supabase is empty
-const FALLBACK = [
-  { id:1, name:'Robert De Niro',  role:'Web Developer',  photo_url:'/assets/imgs/team/t1.png', linkedin_url:'#' },
-  { id:2, name:'Brendan Fraser',  role:'UI/UX Designer', photo_url:'/assets/imgs/team/t2.png', linkedin_url:'#' },
-  { id:3, name:'Ahmed Khaled',    role:'Web Designer',   photo_url:'/assets/imgs/team/t3.png', linkedin_url:'#' },
-  { id:4, name:'Ahmed Khaled',    role:'SEO Marketing',  photo_url:'/assets/imgs/team/t4.png', linkedin_url:'#' },
-];
+// Shown only if the team list cannot be loaded.
+const FALLBACK = [{ id: 1, name: 'Himanshu Bhagat', role: 'Graphic Designer', photo_url: '', linkedin_url: '#' }];
 
 function Team() {
   const [members, setMembers] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    supabase
-      .from('team_members')
-      .select('*')
-      .order('order_index', { ascending: true })
-      .then(({ data }) => {
-        setMembers(data?.length ? data : FALLBACK);
-        setLoading(false);
-      });
+    // async, so a missing or unreachable database never takes the page down
+    (async () => {
+      let data = null;
+      try {
+        ({ data } = await supabase.from('team_members').select('*').order('order_index', { ascending: true }));
+      } catch { /* use the fallback */ }
+      setMembers(data?.length ? data : FALLBACK);
+      setLoading(false);
+    })();
   }, []);
 
   return (

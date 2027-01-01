@@ -5,7 +5,7 @@ import Footer from '@/components/home-redesign/Footer';
 import ServicePage from '@/components/service-generic/ServicePage';
 
 export const metadata = {
-  title: 'Website Development - CreativeMind IT Solutions',
+  title: 'Website Development in Pune',
   description: 'Fast, responsive, SEO-ready websites that convert — custom-built with modern tech.',
   icons: {
     icon: '/assets/imgs/favicon.ico',

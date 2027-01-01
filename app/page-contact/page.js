@@ -7,7 +7,8 @@ import ContactUpgraded from '@/components/page-contact/ContactUpgraded';
 import Map from '@/components/page-contact/Map';
 
 export const metadata = {
-  title: 'Contact Us - CreativeMind IT Solutions',
+  title: 'Contact Us: Free Consultation in Pune',
+  description: 'Call or WhatsApp +91 78881 13974, or send your project details. Websites, apps, branding and marketing from Creative Mind IT Solutions, Pune.',
   icons: {
     icon: '/assets/imgs/favicon.ico',
     shortcut: '/assets/imgs/favicon.ico',

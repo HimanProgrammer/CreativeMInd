@@ -11,6 +11,19 @@ const services = [
   { icon: 'fas fa-palette', title: 'Branding & Identity', desc: 'Build a brand that stands out and connects with people.', href: '/service-branding' },
 ];
 
+// The rest of the site, so every page can be reached from here.
+const pages = [
+  { label: 'Packages & Prices', href: '/pricing' },
+  { label: 'All Services', href: '/page-services' },
+  { label: 'How We Work', href: '/page-services-details' },
+  { label: 'Portfolio', href: '/portfolio-masonry' },
+  { label: 'About Us', href: '/page-about' },
+  { label: 'Our Team', href: '/page-team' },
+  { label: 'Blog', href: '/blog-grid-3column' },
+  { label: 'FAQs', href: '/page-FAQ' },
+  { label: 'Contact', href: '/page-contact' },
+];
+
 const delays = ['rd-delay-1','rd-delay-2','rd-delay-3','rd-delay-4','rd-delay-5','rd-delay-6'];
 
 export default function Services() {
@@ -38,13 +51,18 @@ export default function Services() {
                 </div>
                 <h5>{s.title}</h5>
                 <p>{s.desc}</p>
-                <a href={s.href} className="rd-service-explore">
+                <a href={s.href} className="rd-service-explore" aria-label={`Explore ${s.title}`}>
                   EXPLORE <span>→</span>
                 </a>
               </div>
             </div>
           ))}
         </div>
+
+        <nav className="rd-explore-all" aria-label="Explore all pages">
+          <b>Explore more</b>
+          {pages.map((p) => <a key={p.href} href={p.href}>{p.label}</a>)}
+        </nav>
       </div>
     </section>
   );

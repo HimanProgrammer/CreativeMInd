@@ -159,7 +159,7 @@ function Numbers() {
         </div>
 
         {/* Cards grid */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 20 }}>
+        <div className="ab-counts">
           {STATS.map((s, i) => (
             <StatCard key={i} stat={s} started={started} index={i} />
           ))}
