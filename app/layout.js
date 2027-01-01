@@ -2,6 +2,7 @@
 import './globals.css';
 import Script from 'next/script';
 import GlobalScrollReveal from '@/components/common/GlobalScrollReveal';
+import SiteTracking from '@/components/common/SiteTracking';
 import GoogleAnalytics from '@/components/common/GoogleAnalytics';
 import TalkBar from '@/components/common/TalkBar';
 import { SITE } from '@/lib/siteConfig';
@@ -46,14 +47,14 @@ export const metadata = {
     siteName: 'CreativeMind IT Solutions',
     title: 'CreativeMind IT Solutions — Digital Products That Grow Your Business',
     description:
-      'Websites, mobile apps, branding, SEO and social media marketing — crafted by CreativeMind IT Solutions.',
+      'Websites, mobile apps, AI agents, office software, 3D printing, branding, SEO and social media marketing — crafted by CreativeMind IT Solutions.',
   },
   twitter: {
     card: 'summary_large_image',
     images: ['/assets/imgs/og-creative-mind.jpg'],
     title: 'CreativeMind IT Solutions',
     description:
-      'Websites, mobile apps, branding, SEO and social media marketing that grow your business.',
+      'Websites, mobile apps, AI agents, office software, 3D printing, branding, SEO and social media marketing that grow your business.',
   },
 };
 
@@ -119,6 +120,7 @@ export default function RootLayout({ children }) {
         <GlobalScrollReveal />
         {children}
         <TalkBar />
+        <SiteTracking />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(BUSINESS) }}

@@ -31,8 +31,14 @@ export default function Footer() {
           <div className="col-lg-2 col-md-6">
             <h6>Services</h6>
             <ul className="rd-footer-links">
-              {['Web Development', 'Mobile App', 'UI/UX Design', 'Digital Marketing', 'Branding & Identity', 'Cloud Solutions'].map((s, i) => (
-                <li key={i}><a href="/page-services">{s}</a></li>
+              {[
+                ['Web Development', 'web-development'], ['Mobile Apps', 'app-development'],
+                ['AI Agents', 'ai-agents'], ['AI Software', 'ai-software'],
+                ['Office Software', 'office-management'], ['3D Models & Printing', '3d-printing'],
+                ['UI/UX Design', 'ui-ux-design'], ['Branding & Identity', 'branding'],
+                ['SEO', 'seo'], ['Social Media', 'social-media'],
+              ].map(([s, slug]) => (
+                <li key={slug}><a href={`/service-${slug}/`}>{s}</a></li>
               ))}
             </ul>
           </div>
@@ -82,10 +88,10 @@ export default function Footer() {
         </div>
 
         <div className="rd-footer-bottom">
-          <span>© 2026 Creative Mind IT Solutions. All Rights Reserved.</span>
+          <span>© {new Date().getFullYear()} Creative Mind IT Solutions. All Rights Reserved.</span>
           <div style={{ display: 'flex', gap: 20 }}>
             <a href="/privacy-policy">Privacy Policy</a>
-            <a href="/page-contact">Terms &amp; Conditions</a>
+            <a href="/terms-and-conditions/">Terms &amp; Conditions</a>
           </div>
         </div>
       </div>

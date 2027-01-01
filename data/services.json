@@ -1,5 +1,29 @@
 [
   {
+    "title": "AI Agents",
+    "img": "/assets/imgs/serv-icons/4.png",
+    "desc": "An assistant that replies to your customers on WhatsApp and your website, day and night.",
+    "link": "/service-ai-agents"
+  },
+  {
+    "title": "AI Software",
+    "img": "/assets/imgs/serv-icons/3.png",
+    "desc": "AI features inside your website, app or business software.",
+    "link": "/service-ai-software"
+  },
+  {
+    "title": "Office Management System",
+    "img": "/assets/imgs/serv-icons/4.png",
+    "desc": "Attendance, tasks, clients and bills in one system.",
+    "link": "/service-office-management"
+  },
+  {
+    "title": "3D Models & 3D Printing",
+    "img": "/assets/imgs/serv-icons/3.png",
+    "desc": "Your idea as a 3D model, and as a real printed object.",
+    "link": "/service-3d-printing"
+  },
+  {
     "title": "Web Developments",
     "img": "/assets/imgs/serv-icons/4.png",
     "desc": "High-performance, responsive websites built to engage and convert.",

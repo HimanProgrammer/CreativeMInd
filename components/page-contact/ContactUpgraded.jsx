@@ -2,7 +2,8 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { SITE } from '@/lib/siteConfig';
-import { PLANS, getPlan, planLabel, pagesLabel, PAGES_MAX } from '@/lib/plans';
+import { PACKAGES, getPlan, planLabel, pagesLabel, PAGES_MAX } from '@/lib/plans';
+import { track, sourceText } from '@/lib/track';
 import { rtdb } from '@/lib/firebase';
 import { ref, push, serverTimestamp } from 'firebase/database';
 
@@ -32,7 +33,7 @@ const METHODS = [
   },
 ];
 
-const SERVICES = ['Website Development', 'App Development', 'UI/UX Design', 'Branding', 'SEO', 'Social Media', 'Other'];
+const SERVICES = ['Website Development', 'App Development', 'AI Agent', 'AI Software', 'Office Management System', '3D Model / 3D Printing', 'UI/UX Design', 'Branding', 'SEO', 'Social Media', 'Other'];
 
 export default function ContactUpgraded() {
   const [form, setForm] = useState(EMPTY);
@@ -47,7 +48,7 @@ export default function ContactUpgraded() {
     if (!picked) return;
     const pages = Math.min(PAGES_MAX, Math.max(0, parseInt(q.get('pages'), 10) || 0));
     setNeeds([pages && pagesLabel(pages), q.get('features') && 'shop, booking or app features'].filter(Boolean).join(', '));
-    setForm((f) => ({ ...f, plan: picked.id, subject: f.subject || 'Website Development' }));
+    setForm((f) => ({ ...f, plan: picked.id, subject: f.subject || picked.group.subject }));
   }, []);
 
   const plan = getPlan(form.plan);
@@ -77,6 +78,7 @@ export default function ContactUpgraded() {
 
     const phone = form.phone.trim();
     const service = form.subject || '';
+    const source = sourceText(); // which ad or link brought them
 
     // 1) FormSubmit — emails the enquiry to the inbox.
     const sendEmail = () =>
@@ -84,7 +86,7 @@ export default function ContactUpgraded() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
-          name, email, phone, service, message,
+          name, email, phone, service, message, source,
           _subject: `${plan ? `${plan.name} plan` : 'New'} enquiry from ${name} — CreativeMind website`,
           _template: 'table',
           _captcha: 'false',
@@ -99,7 +101,7 @@ export default function ContactUpgraded() {
     const saveRtdb = () => {
       if (!rtdb) return Promise.reject(new Error('RTDB not configured'));
       return push(ref(rtdb, 'contactMessages'), {
-        name, email, phone, service, message, createdAt: serverTimestamp(),
+        name, email, phone, service, message, source, createdAt: serverTimestamp(),
       });
     };
 
@@ -114,6 +116,10 @@ export default function ContactUpgraded() {
 
     if (anyOk) {
       setStatus('ok');
+      track('lead', {
+        content_name: plan ? planLabel(plan) : service || 'General enquiry',
+        content_category: plan?.group.tab || service || 'General',
+      }, crypto.randomUUID?.());
       setForm(EMPTY);
     } else {
       setStatus('err');
@@ -220,7 +226,11 @@ export default function ContactUpgraded() {
                 <label style={S.label} htmlFor="cu-plan">Plan</label>
                 <select id="cu-plan" value={form.plan} onChange={(e) => { setNeeds(''); set('plan')(e); }} disabled={status === 'sending'} style={S.input}>
                   <option value="">Not sure yet</option>
-                  {PLANS.map((p) => <option key={p.id} value={p.id}>{planLabel(p)}</option>)}
+                  {PACKAGES.map((g) => (
+                    <optgroup key={g.id} label={g.tab}>
+                      {g.plans.map((p) => <option key={p.id} value={p.id}>{planLabel(p)}</option>)}
+                    </optgroup>
+                  ))}
                 </select>
                 {plan && (
                   <p style={S.planNote} role="status">
@@ -245,7 +255,7 @@ export default function ContactUpgraded() {
                 </svg>
               </button>
               <p style={S.privacy}>
-                By submitting, you agree to our <Link href="/privacy-policy" style={{ color: ORANGE }}>privacy policy</Link>.
+                By submitting, you agree to our <Link href="/terms-and-conditions" style={{ color: ORANGE }}>terms</Link> and <Link href="/privacy-policy" style={{ color: ORANGE }}>privacy policy</Link>.
               </p>
             </form>
           )}

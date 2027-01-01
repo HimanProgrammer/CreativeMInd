@@ -1,6 +1,8 @@
 'use client';
 import React, { useState } from 'react';
 import Link from 'next/link';
+import Pricing from '@/components/home-redesign/Pricing';
+import { NEW_MOCKS } from './NewMocks';
 
 const gradient = (a, b) => ({ background: `linear-gradient(100deg, ${a}, ${b})`, WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' });
 
@@ -155,12 +157,15 @@ function StackMock({ accent }) {
 }
 
 const MOCKS = {
+  ...NEW_MOCKS,
   code: CodeWindow, chart: ChartMock, search: SearchMock,
   speed: SpeedMock, phone: PhoneMock, checklist: ChecklistMock, stack: StackMock,
 };
 
 export default function ServicePage({ config }) {
-  const { accent, accent2, eyebrow, title, titleAccent, sub, tags, metrics, marquee, reasons, process, capabilities, ctaHeading, ctaSub } = config;
+  const { accent, accent2, eyebrow, title, titleAccent, sub, tags, metrics, marquee, reasons, process, capabilities, ctaHeading, ctaSub, packages, faqs } = config;
+  // Pages with their own packages send visitors there first.
+  const enquire = packages ? '#pricing' : '/page-contact';
   const [hovered, setHovered] = useState(null);
 
   return (
@@ -185,8 +190,8 @@ export default function ServicePage({ config }) {
               {tags.map(t => <span key={t} style={S.tag}>{t}</span>)}
             </div>
             <div style={S.heroBtns}>
-              <Link href="/page-contact" style={{ ...S.cta, background: accent, boxShadow: `0 8px 30px ${accent}44` }} className="sv-cta">
-                ENQUIRE NOW
+              <Link href={enquire} style={{ ...S.cta, background: accent, boxShadow: `0 8px 30px ${accent}44` }} className="sv-cta">
+                {packages ? 'SEE PACKAGES' : 'ENQUIRE NOW'}
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" style={{ marginLeft: 10 }}>
                   <path d="M5 12h14M12 5l7 7-7 7" />
                 </svg>
@@ -195,14 +200,14 @@ export default function ServicePage({ config }) {
             </div>
           </div>
           <div style={S.heroRight}>
-            <div className="sv-float">{React.createElement(MOCKS[reasons[0].mock], { accent })}</div>
+            <div className="sv-float">{React.createElement(MOCKS[config.heroMock || reasons[0].mock], { accent })}</div>
           </div>
         </div>
       </section>
 
       {/* METRICS */}
       <section style={S.metricsBand}>
-        <div style={S.metricsInner}>
+        <div style={S.metricsInner} className="sv-metrics">
           {metrics.map((m, i) => (
             <div key={m.l} style={{ ...S.metric, borderLeft: i === 0 ? 'none' : '1px solid rgba(255,255,255,0.08)' }}>
               <span style={S.metricN}>{m.n}</span>
@@ -296,11 +301,29 @@ export default function ServicePage({ config }) {
         @media (max-width: 600px) {
           .hero-inner { flex-direction: column !important; }
           .caps-grid { grid-template-columns: 1fr !important; }
+          .sv-metrics { grid-template-columns: 1fr 1fr !important; padding: 0 16px !important; gap: 28px 8px !important; }
+          .sv-metrics > div { border-left: none !important; padding: 0 6px !important; }
         }
         @media (prefers-reduced-motion: reduce) {
           .sv-float, .sv-glow, .sv-marquee { animation: none !important; }
         }
       `}</style>
+
+      {packages && <div style={{ position: 'relative', zIndex: 1 }}><Pricing service={packages} /></div>}
+
+      {faqs && (
+        <section style={{ position: 'relative', zIndex: 1, padding: '80px 0', background: BG2 }}>
+          <div className="container" style={{ maxWidth: 820 }}>
+            <h2 style={{ ...S.altH2, textAlign: 'center', marginBottom: 32 }}>Common questions</h2>
+            {faqs.map((f) => (
+              <details key={f.q} style={{ background: '#fff', border: '1px solid rgba(0,0,0,0.09)', borderRadius: 14, marginBottom: 12, padding: '0 22px' }}>
+                <summary style={{ cursor: 'pointer', fontWeight: 700, fontSize: 16, padding: '18px 0', color: '#141414' }}>{f.q}</summary>
+                <p style={{ color: '#555', fontSize: 15, lineHeight: 1.7, margin: '0 0 20px' }}>{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* CTA */}
       <section style={{ ...S.ctaBanner, background: `linear-gradient(135deg, ${accent}22 0%, ${accent2}22 100%)` }}>

@@ -27,6 +27,10 @@ export default function Navbar() {
       { href: '/page-services', label: 'All Services' },
       { href: '/service-web-development', label: 'Website Development' },
       { href: '/service-app-development', label: 'App Development' },
+      { href: '/service-ai-agents', label: 'AI Agents' },
+      { href: '/service-ai-software', label: 'AI Software' },
+      { href: '/service-office-management', label: 'Office Management System' },
+      { href: '/service-3d-printing', label: '3D Models & Printing' },
       { href: '/service-seo', label: 'SEO Services' },
       { href: '/service-social-media', label: 'Social Media Marketing' },
       { href: '/service-ui-ux-design', label: 'UI/UX Design' },
@@ -60,7 +64,7 @@ export default function Navbar() {
             >
               <Link
                 href={link.href}
-                className={`rd-nav-link${isGroupActive(link) ? ' active' : ''}`}
+                className={`rd-nav-link${isGroupActive(link) ? ' active' : ''}${link.href === '/pricing' ? ' rd-nav-price' : ''}`}
               >
                 {link.label}
                 {link.dropdown && <span className="rd-nav-arrow">▾</span>}
@@ -85,6 +89,8 @@ export default function Navbar() {
 
         {/* Right Side */}
         <div className="rd-nav-right">
+          {/* Phones: prices stay one tap away while the menu is closed. */}
+          <Link href="/pricing" className="rd-price-pill">Pricing</Link>
           <Link href="/page-contact" className="rd-btn-quote">GET A QUOTE</Link>
           <button
             className="rd-hamburger"

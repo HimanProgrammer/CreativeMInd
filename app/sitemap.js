@@ -13,6 +13,10 @@ const ROUTES = [
   { path: 'pricing',                 priority: 0.9, changeFrequency: 'monthly' },
   { path: 'service-web-development', priority: 0.8, changeFrequency: 'monthly' },
   { path: 'service-app-development', priority: 0.8, changeFrequency: 'monthly' },
+  { path: 'service-ai-agents',       priority: 0.9, changeFrequency: 'monthly' },
+  { path: 'service-ai-software',     priority: 0.9, changeFrequency: 'monthly' },
+  { path: 'service-office-management', priority: 0.9, changeFrequency: 'monthly' },
+  { path: 'service-3d-printing',     priority: 0.9, changeFrequency: 'monthly' },
   { path: 'service-seo',             priority: 0.8, changeFrequency: 'monthly' },
   { path: 'service-social-media',    priority: 0.8, changeFrequency: 'monthly' },
   { path: 'service-ui-ux-design',    priority: 0.8, changeFrequency: 'monthly' },
@@ -22,6 +26,7 @@ const ROUTES = [
   { path: 'page-team',               priority: 0.6, changeFrequency: 'monthly' },
   { path: 'page-contact',            priority: 0.7, changeFrequency: 'yearly' },
   { path: 'page-FAQ',                priority: 0.5, changeFrequency: 'yearly' },
+  { path: 'terms-and-conditions',    priority: 0.3, changeFrequency: 'yearly' },
   { path: 'privacy-policy',          priority: 0.3, changeFrequency: 'yearly' },
 ];
 

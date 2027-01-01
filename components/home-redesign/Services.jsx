@@ -9,6 +9,10 @@ const services = [
   { icon: 'fas fa-bullhorn', title: 'Social Media Marketing', desc: 'Content and campaigns that turn followers into customers.', href: '/service-social-media' },
   { icon: 'fas fa-pencil-ruler', title: 'UI/UX Design', desc: 'Beautiful, intuitive and user-centered designs.', href: '/service-ui-ux-design' },
   { icon: 'fas fa-palette', title: 'Branding & Identity', desc: 'Build a brand that stands out and connects with people.', href: '/service-branding' },
+  { icon: 'fas fa-robot', title: 'AI Agents', desc: 'An assistant that replies to customers on WhatsApp, day and night.', href: '/service-ai-agents', isNew: true },
+  { icon: 'fas fa-microchip', title: 'AI Software', desc: 'AI features inside your website, app or business software.', href: '/service-ai-software', isNew: true },
+  { icon: 'fas fa-building', title: 'Office Management', desc: 'Attendance, tasks, clients and bills in one system.', href: '/service-office-management', isNew: true },
+  { icon: 'fas fa-cube', title: '3D Models & Printing', desc: 'Your idea as a 3D model, and as a real printed object.', href: '/service-3d-printing', isNew: true },
 ];
 
 // The rest of the site, so every page can be reached from here.
@@ -23,6 +27,9 @@ const pages = [
   { label: 'FAQs', href: '/page-FAQ' },
   { label: 'Contact', href: '/page-contact' },
 ];
+
+// New services fill one row of four, the rest follow in rows of three.
+const ordered = [...services.filter((s) => s.isNew), ...services.filter((s) => !s.isNew)];
 
 const delays = ['rd-delay-1','rd-delay-2','rd-delay-3','rd-delay-4','rd-delay-5','rd-delay-6'];
 
@@ -43,9 +50,10 @@ export default function Services() {
         </div>
 
         <div className="row g-4">
-          {services.map((s, i) => (
-            <div key={i} className={`col-lg-4 col-md-6 rd-reveal ${delays[i]}`}>
+          {ordered.map((s, i) => (
+            <div key={i} className={`${s.isNew ? 'col-lg-3' : 'col-lg-4'} col-md-6 rd-reveal ${delays[i % delays.length]}`}>
               <div className="rd-service-card">
+                {s.isNew && <span className="rd-new">New</span>}
                 <div className="rd-service-icon">
                   <i className={s.icon}></i>
                 </div>

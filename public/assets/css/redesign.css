@@ -1696,3 +1696,29 @@ body:has(.redesign) { overflow-x: clip !important; }
 
 /* On phones the arrows sat on top of the hero buttons; the dots and auto-play remain. */
 @media (max-width: 767px) { .rd-hero-arrow { display: none !important; } }
+
+/* ===== PACKAGE TABS (one per service) ===== */
+.pk-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 4px; }
+.pk-tab { display: inline-flex; align-items: center; gap: 9px; min-height: 48px; padding: 0 20px; border: 2px solid var(--border); border-radius: 50px; background: #fff; color: var(--dark); font-size: 15px; font-weight: 600; cursor: pointer; transition: border-color 0.2s, background 0.2s, color 0.2s; }
+.pk-tab i { color: var(--orange); }
+.pk-tab:hover { border-color: var(--orange); }
+.pk-tab.on { background: var(--dark); border-color: var(--dark); color: #fff; }
+.pk-tab:focus-visible { outline: 3px solid rgba(240,90,40,0.4); outline-offset: 2px; }
+.pk-price .pk-from { margin: 0 6px 0 0; }
+.pk-price .pk-month { display: block; margin: 2px 0 0; font-size: 15px; font-weight: 600; color: var(--dark); }
+@media (max-width: 600px) {
+  .pk-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .pk-tab { justify-content: flex-start; padding: 0 14px; font-size: 14px; border-radius: 14px; }
+  .pk-tab:first-child { grid-column: 1 / -1; }
+}
+.pk-note { margin: 18px 0 0; font-size: 14px; color: var(--gray); }
+.rd-service-card .rd-new { position: absolute; top: 18px; right: 18px; background: var(--orange); color: #fff; font-size: 12px; font-weight: 700; padding: 3px 11px; border-radius: 20px; }
+
+/* Pricing stands out in the menu, and stays visible on phones. */
+.rd-nav-link.rd-nav-price { border: 1.5px solid var(--orange); border-radius: 50px; padding: 7px 16px !important; }
+.rd-nav-link.rd-nav-price::after, .rd-nav-link.rd-nav-price::before { display: none !important; }
+.rd-price-pill { display: none; }
+@media (max-width: 991px) {
+  .rd-price-pill { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border: 1.5px solid var(--orange); border-radius: 50px; color: var(--orange-dark) !important; font-size: 14px; font-weight: 700; }
+}
+.rd-dropdown-menu { min-width: 250px !important; }

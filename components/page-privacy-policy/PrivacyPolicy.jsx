@@ -1,164 +1,34 @@
-"use client";
+import React from 'react';
+import Legal from './Legal';
 
-import React from "react";
-import { SITE } from "@/lib/siteConfig";
+const SECTIONS = [
+  { h: 'Information you give us', p: ['When you fill in our form, call, email or message us on WhatsApp or Instagram, or answer a form in one of our ads, we receive what you share. This can include:'],
+    list: ['Your name, phone number and email address', 'Your business name and the service or package you chose', 'Your message, files, photos, sketches or 3D files for a project'] },
+  { h: 'Information collected automatically', p: ['When you visit this website, we and the tools listed below may collect your IP address, device and browser type, the pages you open, the buttons you tap, and the ad or link that brought you here. We keep that last detail in your browser for up to 30 days so we know which ads work.'] },
+  { h: 'Meta, Google and other tools', p: ['We use these services to run the website and our advertising. Each one handles data under its own privacy policy.'],
+    list: [
+      'Meta Pixel (Facebook and Instagram): tells us when a visitor from an ad views a page, taps Call or WhatsApp, or sends an enquiry. Meta may use this to measure ads and show you relevant ads.',
+      'Google Analytics and Google Ads: show us how visitors use the website and which ads bring enquiries.',
+      'FormSubmit: delivers our contact form to our email inbox.',
+      'Google Firebase and Supabase: store enquiries and website content.',
+      'Vercel: hosts this website.',
+      'WhatsApp, Instagram and YouTube: open when you message us or watch our videos.',
+    ] },
+  { h: 'How we use your information', list: ['To reply to you and prepare a quote', 'To deliver, support and bill the work you order', 'To measure and improve our website and ads', 'To send offers, only if you agreed to receive them', 'To prevent misuse and meet legal duties'] },
+  { h: 'Cookies and your choices', p: ['Cookies and similar storage are used by this website, Meta and Google. You can block or delete them in your browser settings. The website will still work.', 'To control ads, open Ad preferences in your Facebook or Instagram settings, or visit myadcenter.google.com for Google.'] },
+  { h: 'AI services', p: ['If you order an AI agent or AI software, the messages or documents it handles are sent to the AI provider chosen for your project so that it can answer. We agree on this with you before the work starts.'] },
+  { h: 'Sharing', p: ['We do not sell your personal information. We share it only with the services above, with vendors who need it for your order (for example a printer or courier), or when the law requires it.'] },
+  { h: 'Storage and security', p: ['We keep enquiries and project records for as long as they are needed for your project, accounts, support or legal duties, and then delete them. We take reasonable steps to protect your information, but no website or online service can be completely secure. Please do not send passwords or card details through our form.'] },
+  { h: 'Your rights', p: ['You can ask us to show, correct or delete your personal information, or withdraw your consent, by contacting us below. We may need to confirm it is you. Some records, such as invoices, may have to be kept by law.'] },
+  { h: 'Children', p: ['Our services are for businesses and adults. We do not knowingly collect information from anyone under 18. If you think a child has sent us information, please tell us and we will delete it.'] },
+  { h: 'Changes', p: ['If we change this policy, the new version will be posted here with a new date.'] },
+];
 
 export default function PrivacyPolicy() {
   return (
-    <section className="section-padding">
-      <div className="container">
-
-        <div className="sec-head text-center mb-80">
-          <h6 className="sub-title main-color mb-15">
-            Privacy Policy
-          </h6>
-          <h1 className="fz-60 fw-700">
-            Your Privacy Matters
-          </h1>
-          <p className="mt-20">
-            Last Updated: June 2026
-          </p>
-        </div>
-
-        <div className="row justify-content-center">
-          <div className="col-lg-10">
-
-            <div className="mb-50">
-              <h3 className="mb-20">1. Introduction</h3>
-              <p>
-                Welcome to Creative Mind IT Solutions. We are committed to
-                protecting your privacy and ensuring that your personal
-                information is handled securely and responsibly. This Privacy
-                Policy explains how we collect, use, and protect your data
-                when you visit our website or use our services.
-              </p>
-            </div>
-
-            <div className="mb-50">
-              <h3 className="mb-20">2. Information We Collect</h3>
-
-              <ul className="rest list-arrow">
-                <li>Name and contact details</li>
-                <li>Email address and phone number</li>
-                <li>Company or business information</li>
-                <li>IP address and browser information</li>
-                <li>Website analytics and usage data</li>
-                <li>Information submitted through contact forms</li>
-              </ul>
-            </div>
-
-            <div className="mb-50">
-              <h3 className="mb-20">3. How We Use Your Information</h3>
-
-              <ul className="rest list-arrow">
-                <li>Provide and improve our services</li>
-                <li>Respond to inquiries and support requests</li>
-                <li>Send important updates and communications</li>
-                <li>Improve website performance and user experience</li>
-                <li>Marketing and promotional activities (with consent)</li>
-                <li>Maintain security and prevent fraud</li>
-              </ul>
-            </div>
-
-            <div className="mb-50">
-              <h3 className="mb-20">
-                4. Cookies and Tracking Technologies
-              </h3>
-
-              <p>
-                We may use cookies, analytics tools, and similar technologies
-                to improve functionality, understand website traffic, and
-                enhance user experience. You can disable cookies through your
-                browser settings at any time.
-              </p>
-            </div>
-
-            <div className="mb-50">
-              <h3 className="mb-20">5. Third-Party Services</h3>
-
-              <p>
-                We may use trusted third-party service providers such as
-                hosting companies, analytics providers, advertising platforms,
-                and payment processors. These providers may access limited
-                information necessary to perform their services.
-              </p>
-            </div>
-
-            <div className="mb-50">
-              <h3 className="mb-20">6. Data Security</h3>
-
-              <p>
-                We implement industry-standard security measures to protect
-                your personal information from unauthorized access,
-                disclosure, alteration, or destruction.
-              </p>
-            </div>
-
-            <div className="mb-50">
-              <h3 className="mb-20">7. Data Retention</h3>
-
-              <p>
-                We retain personal information only as long as necessary for
-                business purposes, legal obligations, dispute resolution, and
-                enforcement of agreements.
-              </p>
-            </div>
-
-            <div className="mb-50">
-              <h3 className="mb-20">8. Your Rights</h3>
-
-              <ul className="rest list-arrow">
-                <li>Access your personal information</li>
-                <li>Correct inaccurate information</li>
-                <li>Request deletion of your data</li>
-                <li>Withdraw consent when applicable</li>
-                <li>Object to certain processing activities</li>
-              </ul>
-            </div>
-
-            <div className="mb-50">
-              <h3 className="mb-20">9. Children&#39;s Privacy</h3>
-
-              <p>
-                Our services are not intended for children under the age of
-                13. We do not knowingly collect personal information from
-                children.
-              </p>
-            </div>
-
-            <div className="mb-50">
-              <h3 className="mb-20">10. Changes to This Policy</h3>
-
-              <p>
-                We may update this Privacy Policy from time to time. Any
-                updates will be posted on this page with a revised effective
-                date.
-              </p>
-            </div>
-
-            <div className="mb-50">
-              <h3 className="mb-20">11. Contact Us</h3>
-
-              <p>
-                If you have any questions regarding this Privacy Policy,
-                please contact us:
-              </p>
-
-              <div className="mt-30">
-                <p>
-                  <strong>Creative Mind IT Solutions</strong>
-                </p>
-                <p>Email: <a href={SITE.emailHref}>{SITE.email}</a></p>
-                <p>Phone: <a href={SITE.phoneTel}>{SITE.phone}</a></p>
-                <p>Location: {SITE.city}</p>
-                <p>Website: <a href={SITE.website}>{SITE.website}</a></p>
-              </div>
-            </div>
-
-          </div>
-        </div>
-
-      </div>
-    </section>
+    <Legal
+      tag="Privacy Policy" title="Your Privacy Matters" updated="1 January 2027" sections={SECTIONS}
+      intro="This policy explains what information Creative Mind IT Solutions collects when you visit our website, contact us or respond to our ads, and how we use it."
+    />
   );
 }
