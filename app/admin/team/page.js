@@ -107,7 +107,7 @@ export default function TeamPage() {
       <main style={{ marginLeft:250, flex:1, padding:'32px 40px' }}>
 
         {/* Header */}
-        <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:32 }}>
+        <div className="adm-top" style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:32 }}>
           <div>
             <h1 style={{ color:'#fff', fontSize:26, fontWeight:800, margin:'0 0 4px', letterSpacing:'-0.02em' }}>Team Members</h1>
             <p style={{ color:'#555', fontSize:13, margin:0 }}>
@@ -144,7 +144,7 @@ export default function TeamPage() {
             </button>
           </div>
         ) : (
-          <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill, minmax(260px,1fr))', gap:20 }}>
+          <div className="adm-1col" style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill, minmax(260px,1fr))', gap:20 }}>
             {members.map(m => (
               <div key={m.id} className="team-card" style={{
                 background:'rgba(255,255,255,0.03)',
@@ -193,7 +193,7 @@ export default function TeamPage() {
 
       {/* ── Modal ── */}
       {modal && (
-        <div style={{ position:'fixed', inset:0, background:'rgba(0,0,0,0.75)', display:'flex', alignItems:'center', justifyContent:'center', zIndex:1000, backdropFilter:'blur(6px)' }} onClick={closeModal}>
+        <div className="adm-modalbg" style={{ position:'fixed', inset:0, background:'rgba(0,0,0,0.75)', display:'flex', alignItems:'center', justifyContent:'center', zIndex:1000, backdropFilter:'blur(6px)' }} onClick={closeModal}>
           <div style={{ background:'#13131f', border:'1px solid rgba(255,255,255,0.1)', borderRadius:20, padding:'32px', width:'100%', maxWidth:580, maxHeight:'90vh', overflowY:'auto', animation:'fadeIn 0.2s ease' }} onClick={e => e.stopPropagation()}>
 
             {/* Modal header */}
@@ -223,12 +223,12 @@ export default function TeamPage() {
               </div>
 
               {/* Fields */}
-              <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:14, marginBottom:14 }}>
+              <div className="adm-1col" style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:14, marginBottom:14 }}>
                 <MField label="Full Name *" value={form.name} onChange={set('name')} placeholder="John Doe" required />
                 <MField label="Role / Title *" value={form.role} onChange={set('role')} placeholder="Senior Designer" required />
               </div>
               <MField label="Bio" value={form.bio} onChange={set('bio')} placeholder="Short description about this person…" textarea />
-              <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:14 }}>
+              <div className="adm-1col" style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:14 }}>
                 <MField label="LinkedIn URL" value={form.linkedin_url} onChange={set('linkedin_url')} placeholder="https://linkedin.com/in/…" />
                 <MField label="Display Order (0 = first)" value={String(form.order_index)} onChange={set('order_index')} placeholder="0" type="number" />
               </div>

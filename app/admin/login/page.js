@@ -1,6 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import CustomerLinks from '@/components/admin/CustomerLinks';
 import Link from 'next/link';
 import { useAuth } from '@/lib/authContext';
 
@@ -76,7 +77,7 @@ export default function AdminLogin() {
     return (
       <div style={s.page}>
         <div style={s.card}>
-          <div style={s.logo}><span style={s.logoText}>CM</span></div>
+          <div style={s.logo}><img src="/admin-app/icon-192.png" alt="Creative Mind" style={{ width: "100%", height: "100%", borderRadius: "inherit" }} /></div>
           <h2 style={s.title}>Reset Password</h2>
           <p style={s.subtitle}>Enter your email to receive a reset link</p>
 
@@ -115,9 +116,11 @@ export default function AdminLogin() {
   return (
     <div style={s.page}>
       <div style={s.card}>
-        <div style={s.logo}><span style={s.logoText}>CM</span></div>
-        <h2 style={s.title}>Welcome Back</h2>
-        <p style={s.subtitle}>Sign in to CreativeMind Admin</p>
+        <div style={s.logo}><img src="/admin-app/icon-192.png" alt="Creative Mind" style={{ width: "100%", height: "100%", borderRadius: "inherit" }} /></div>
+        <h2 style={s.title}>Creative Mind</h2>
+        <p style={{ ...s.subtitle, marginBottom: 20 }}>IT Solutions, Pune</p>
+        <CustomerLinks title="See what we do" />
+        <p style={{ ...s.subtitle, margin: '0 0 14px', color: '#8b8ba0' }}>Team login</p>
 
         {/* Google Sign In (OAuth) */}
         <button onClick={handleGoogleLogin} disabled={googleLoading} style={s.googleBtn}>

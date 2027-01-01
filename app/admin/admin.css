@@ -1,0 +1,150 @@
+/* Phone and tablet layout for the admin panel. The pages use inline styles, so
+   these rules need !important. Above 900px nothing here changes the design. */
+.adm-mobbar, .adm-tabs, .adm-backdrop, .adm-close, .adm-mob { display: none; }
+.adm-root main { min-width: 0; }
+.adm-root { font-family: Inter, system-ui, sans-serif; }
+body:has(.adm-root) { margin: 0; background: #0a0a18; }
+
+/* Touch screens have no hover: without this, a tap on a picture would land on
+   an invisible Delete button. Show the actions as a row under the picture. */
+@media (hover: none), (max-width: 900px) {
+  .adm-root .adm-actions {
+    position: static !important; opacity: 1 !important; background: #14142a !important;
+    display: grid !important; grid-template-columns: 1fr 1fr 1fr; gap: 4px !important; padding: 5px !important;
+  }
+  .adm-root .adm-actions button {
+    font-size: 0 !important; padding: 0 !important; height: 38px; display: flex; align-items: center; justify-content: center;
+  }
+  .adm-root .adm-actions button::before { font-size: 16px; }
+  .adm-root .adm-actions button:nth-child(1)::before { content: '👁'; }
+  .adm-root .adm-actions button:nth-child(2)::before { content: '✏️'; }
+  .adm-root .adm-actions button:nth-child(3)::before { content: '🗑'; }
+  .adm-root .adm-actions button:nth-child(3) { background: rgba(255,68,68,0.25) !important; }
+  .adm-root .adm-actions ~ * input[type='checkbox'] { width: 20px; height: 20px; }
+}
+
+@media (max-width: 900px) {
+  .adm-desk, .adm-root .adm-hide { display: none !important; }
+  .adm-mob { display: inline; }
+
+  /* Header */
+  .adm-mobbar {
+    display: flex; align-items: center; gap: 12px; position: fixed; inset: 0 0 auto 0; z-index: 900;
+    height: calc(56px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 12px 0;
+    background: #0d0d1a; border-bottom: 1px solid rgba(255,255,255,0.08);
+    font-family: Inter, system-ui, sans-serif;
+  }
+  .adm-moblogo { height: 26px; width: auto; }
+  .adm-mobtitle { margin-left: auto; color: #aaa; font-size: 13px; font-weight: 600; }
+  .adm-iconbtn {
+    width: 44px; height: 44px; border: 0; border-radius: 10px; background: rgba(255,255,255,0.06);
+    color: #fff; font-size: 19px; line-height: 1; cursor: pointer; flex-shrink: 0;
+  }
+
+  /* Drawer */
+  .adm-root .adm-sidebar {
+    z-index: 1200; top: 0; left: 0; width: min(290px, 84vw) !important; height: 100dvh !important;
+    transform: translateX(-102%); visibility: hidden; transition: transform .22s ease, visibility .22s;
+    padding-top: env(safe-area-inset-top) !important; padding-bottom: calc(20px + env(safe-area-inset-bottom)) !important;
+  }
+  .adm-root .adm-sidebar.open { transform: none; visibility: visible; box-shadow: 0 0 60px #000; }
+  .adm-root .adm-sidebar nav { flex: 1 0 auto !important; }
+  .adm-root .adm-sidebar nav a { padding: 13px 14px !important; font-size: 14px !important; color: #bbb; }
+  .adm-close { display: block; position: absolute; top: calc(18px + env(safe-area-inset-top)); right: 12px; }
+  .adm-backdrop { display: block; position: fixed; inset: 0; z-index: 1100; background: rgba(0,0,0,0.6); }
+
+  /* Bottom tabs */
+  .adm-tabs {
+    display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; inset: auto 0 0 0; z-index: 900;
+    padding-bottom: env(safe-area-inset-bottom); background: #0d0d1a; border-top: 1px solid rgba(255,255,255,0.08);
+    font-family: Inter, system-ui, sans-serif;
+  }
+  .adm-tab {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; height: 60px;
+    border: 0; background: none; color: #8a8aa0; font: 600 11px Inter, system-ui, sans-serif; text-decoration: none; cursor: pointer;
+  }
+  .adm-tabicon { font-size: 18px; line-height: 22px; }
+  .adm-tab.on { color: #fff; }
+  .adm-tab.main .adm-tabicon {
+    width: 38px; height: 28px; line-height: 28px; text-align: center; border-radius: 10px; color: #fff;
+    background: linear-gradient(135deg, #6c63ff, #e040fb);
+  }
+
+  /* Page body */
+  .adm-root main {
+    margin-left: 0 !important; width: 100%; overflow-x: hidden;
+    padding: calc(74px + env(safe-area-inset-top)) 14px calc(84px + env(safe-area-inset-bottom)) !important;
+  }
+  .adm-root main.adm-flush { padding-left: 0 !important; padding-right: 0 !important; padding-top: calc(56px + env(safe-area-inset-top)) !important; }
+  .adm-root .adm-pad { padding: 20px 14px !important; }
+  .adm-root .adm-card { padding: 18px 14px !important; }
+  .adm-root h1 { font-size: 22px !important; }
+
+  .adm-root .adm-top { flex-wrap: wrap; gap: 12px !important; margin-bottom: 20px !important; }
+  .adm-root .adm-top > div { flex-wrap: wrap; min-width: 0; max-width: 100%; }
+  .adm-root .adm-top input { flex: 1 1 150px; min-width: 0 !important; }
+  .adm-root .adm-top button, .adm-root .adm-top a { white-space: nowrap; }
+  .adm-root .adm-topactions { flex-wrap: wrap; width: 100%; gap: 8px !important; }
+  .adm-root .adm-topactions > * , .adm-root .adm-topactions > div > * {
+    flex: 1 1 calc(50% - 8px); justify-content: center; text-align: center; padding: 11px 8px !important; font-size: 12px !important; box-sizing: border-box;
+  }
+  .adm-root .adm-topactions > div { flex: 1 1 100%; padding: 0 !important; }
+  .adm-root .adm-toolbar > input { flex: 1; min-width: 0 !important; }
+  .adm-root .adm-toolbar > .adm-chips { flex: 1 1 100% !important; }
+
+  /* One line of filters that scrolls sideways */
+  .adm-root .adm-chips { flex-wrap: nowrap !important; overflow-x: auto; max-width: 100%; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .adm-root .adm-chips::-webkit-scrollbar { display: none; }
+  .adm-root .adm-chips > * { flex: 0 0 auto; white-space: nowrap; }
+
+  .adm-root .adm-1col { grid-template-columns: minmax(0, 1fr) !important; min-height: 0 !important; }
+  .adm-root .adm-2col { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+  .adm-root .adm-3col { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  .adm-root .adm-stats > div { padding: 14px !important; min-width: 0; }
+  .adm-root .adm-wrap { flex-wrap: wrap; gap: 10px !important; }
+  .adm-root .adm-stack { flex-direction: column; }
+  .adm-root .adm-pgrid { column-width: auto !important; column-count: 2; column-gap: 10px !important; }
+  .adm-root .adm-detail { scroll-margin-top: 70px; padding: 18px 14px !important; overflow-wrap: anywhere; }
+  .adm-root .adm-post > div:last-child { width: 100%; }
+  .adm-root .adm-fields > div { flex: 1 1 100% !important; }
+
+  /* Message header: name and email on one line, buttons below */
+  .adm-root .adm-dethead > div:nth-child(2) { flex: 1 1 60% !important; min-width: 0; }
+  .adm-root .adm-urlwrap { width: 100%; min-width: 0; box-sizing: border-box; }
+  .adm-root .adm-urlwrap input { min-width: 0; text-overflow: ellipsis; }
+  .adm-root .adm-stack > button { justify-content: center; }
+
+  /* Settings groups: a row of tabs instead of a side column */
+  .adm-root .adm-setnav { flex-direction: row !important; min-height: 0 !important; height: auto !important; align-items: center; overflow-x: auto; scrollbar-width: none; }
+  .adm-root .adm-setnav > button { flex: 0 0 auto; width: auto !important; white-space: nowrap; }
+  .adm-root .adm-setnav > div { display: none; }
+
+  /* Tables become cards */
+  .adm-root .adm-lrow, .adm-root .adm-urow { flex-wrap: wrap; }
+  .adm-root .adm-lrow > span:nth-child(3) { flex: 1 1 50% !important; min-width: 0; overflow-wrap: anywhere; }
+  .adm-root .adm-lrow > span:nth-child(4), .adm-root .adm-lrow > span:last-child { width: auto !important; }
+  .adm-root .adm-lrow > span:last-child { margin-left: auto; }
+  .adm-root .adm-urow > div:first-child { flex: 1 1 100% !important; }
+  .adm-root .adm-urow > span { width: auto !important; }
+  .adm-root .adm-urow > span:nth-child(4)::before { content: 'Created '; }
+  .adm-root .adm-urow > span:nth-child(5)::before { content: 'Last sign-in '; }
+  .adm-root .adm-urow > span:last-child { width: 100% !important; }
+  .adm-root .adm-urow > span:last-child button { flex: 1; min-height: 40px; }
+
+  /* Dialogs: scroll inside the screen, above header and tabs */
+  .adm-root .adm-modalbg { z-index: 1300 !important; padding: 10px !important; }
+  .adm-root .adm-modalbg > div { max-height: calc(100dvh - 20px) !important; overflow-y: auto; padding: 20px 16px !important; width: 100% !important; box-sizing: border-box; }
+
+  /* 16px stops iPhones zooming in when a field is tapped */
+  .adm-root input:not([type='checkbox']):not([type='radio']), .adm-root select, .adm-root textarea { font-size: 16px !important; }
+}
+
+/* Customer links: login screen and side menu (components/admin/CustomerLinks.jsx) */
+.adm-customer { margin-bottom: 24px; }
+.adm-customer h3 { margin: 0 0 10px; color: #c9c9d6; font-size: 14px; font-weight: 600; text-align: center; }
+.adm-customer div { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.adm-customer a { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 14px; border-radius: 10px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.14); color: #fff; font-size: 14px; font-weight: 600; text-decoration: none; }
+.adm-sidebar .adm-customer { margin: 16px 10px 4px; }
+.adm-sidebar .adm-customer h3 { text-align: left; font-size: 12px; }
+.adm-sidebar .adm-customer div { gap: 8px; }
+.adm-sidebar .adm-customer a { min-height: 44px; padding: 0 10px; gap: 7px; font-size: 12px; }

@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.creativemind.admin",
+      "sha256_cert_fingerprints": ["90:7F:C6:3C:85:8A:0B:5A:0B:08:04:4C:0E:A8:FE:74:16:B2:8E:AA:26:F4:09:54:4B:13:79:6F:D2:3B:90:DB"]
+    }
+  }
+]

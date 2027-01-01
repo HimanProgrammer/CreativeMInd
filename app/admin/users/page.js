@@ -116,7 +116,7 @@ export default function UsersPage() {
         userEmail={user?.email} userName={user?.displayName} userPhoto={user?.photoURL} />
 
       <main style={s.main}>
-        <div style={s.topBar}>
+        <div className="adm-top" style={s.topBar}>
           <div>
             <h1 style={s.title}>User Management</h1>
             <p style={s.sub}>
@@ -164,7 +164,7 @@ ADMIN_EMAILS=${user?.email || 'you@example.com'}`}</pre>
 
         {filtered.length > 0 && (
           <div style={s.table}>
-            <div style={s.thead}>
+            <div className="adm-hide" style={s.thead}>
               <span style={{ flex: 2 }}>User</span>
               <span style={{ width: 110 }}>Role</span>
               <span style={{ width: 90 }}>Status</span>
@@ -174,7 +174,7 @@ ADMIN_EMAILS=${user?.email || 'you@example.com'}`}</pre>
             </div>
 
             {filtered.map((u) => (
-              <div key={u.uid} style={{ ...s.row, opacity: busyUid === u.uid ? 0.5 : 1 }}>
+              <div key={u.uid} className="adm-urow" style={{ ...s.row, opacity: busyUid === u.uid ? 0.5 : 1 }}>
                 <div style={{ flex: 2, display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
                   {u.photoURL
                     ? <img src={u.photoURL} alt="" style={s.avatarImg} />
@@ -228,7 +228,7 @@ ADMIN_EMAILS=${user?.email || 'you@example.com'}`}</pre>
 
       {/* New user modal */}
       {showNew && (
-        <div style={s.modalBg} onClick={() => setShowNew(false)}>
+        <div className="adm-modalbg" style={s.modalBg} onClick={() => setShowNew(false)}>
           <div style={s.modal} onClick={(e) => e.stopPropagation()}>
             <h3 style={{ color: '#fff', margin: '0 0 20px' }}>New User</h3>
             {error && <p style={s.error}>{error}</p>}
@@ -258,7 +258,7 @@ ADMIN_EMAILS=${user?.email || 'you@example.com'}`}</pre>
 
       {/* Edit user modal */}
       {editUser && (
-        <div style={s.modalBg} onClick={() => setEditUser(null)}>
+        <div className="adm-modalbg" style={s.modalBg} onClick={() => setEditUser(null)}>
           <div style={s.modal} onClick={(e) => e.stopPropagation()}>
             <h3 style={{ color: '#fff', margin: '0 0 6px' }}>Edit User</h3>
             <p style={{ color: '#666', fontSize: 13, margin: '0 0 20px' }}>{editUser.email}</p>

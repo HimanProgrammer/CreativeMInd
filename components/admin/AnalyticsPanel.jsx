@@ -76,7 +76,7 @@ export default function AnalyticsPanel() {
     <div style={{ marginBottom: 28 }}>
 
       {/* Section Header */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
+      <div className="adm-wrap" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <div style={{
             width: 36, height: 36, borderRadius: 10,
@@ -116,7 +116,7 @@ export default function AnalyticsPanel() {
       </div>
 
       {/* Metric Total Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 14, marginBottom: 20 }}>
+      <div className="adm-2col adm-stats" style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 14, marginBottom: 20 }}>
         {TOTAL_CARDS.map((c) => (
           <div key={c.label} style={{
             background: 'rgba(255,255,255,0.02)',
@@ -205,7 +205,7 @@ export default function AnalyticsPanel() {
       </div>
 
       {/* Bottom Row: Top Pages + Channels */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
+      <div className="adm-1col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
 
         {/* Top Pages */}
         <div style={{

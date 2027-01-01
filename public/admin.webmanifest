@@ -1,0 +1,21 @@
+{
+  "id": "/admin/",
+  "name": "Creative Mind Admin",
+  "short_name": "CM Admin",
+  "description": "Manage the Creative Mind IT Solutions website from your phone.",
+  "start_url": "/admin/dashboard/",
+  "scope": "/admin/",
+  "display": "standalone",
+  "background_color": "#001140",
+  "theme_color": "#0d0d1a",
+  "icons": [
+    { "src": "/admin-app/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/admin-app/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/admin-app/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Upload Images", "short_name": "Upload", "url": "/admin/portfolio/upload/" },
+    { "name": "Messages", "url": "/admin/messages/" },
+    { "name": "Portfolio", "url": "/admin/portfolio/" }
+  ]
+}

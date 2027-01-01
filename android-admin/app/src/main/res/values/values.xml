@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CM Admin</string>
+    <string name="start_url">https://creativemind-zeta.vercel.app/admin/dashboard/</string>
+    <string name="asset_statements">[{\"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://creativemind-zeta.vercel.app\"}}]</string>
+    <string name="sc_upload">Upload Images</string>
+    <string name="sc_messages">Messages</string>
+    <string name="sc_portfolio">Portfolio</string>
+    <color name="navy">#001140</color>
+    <color name="bar">#0d0d1a</color>
+</resources>

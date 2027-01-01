@@ -69,7 +69,7 @@ export default function ServicesPage() {
     <div style={s.layout}>
       <AdminSidebar onLogout={handleLogout} userEmail={user?.email} userName={user?.displayName} userPhoto={user?.photoURL} />
       <main style={s.main}>
-        <div style={s.topBar}>
+        <div className="adm-top" style={s.topBar}>
           <div>
             <h1 style={s.title}>Services</h1>
             <p style={s.sub}>{services.length} services listed</p>
@@ -84,7 +84,7 @@ export default function ServicesPage() {
             <button onClick={openAdd} style={s.addBtn}>Add First Service</button>
           </div>
         ) : (
-          <div style={s.grid}>
+          <div className="adm-1col" style={s.grid}>
             {services.map((svc) => (
               <div key={svc.id} style={s.card}>
                 <div style={{ ...s.iconBox, background: `${svc.color}18`, border: `1px solid ${svc.color}30` }}>
@@ -108,7 +108,7 @@ export default function ServicesPage() {
       </main>
 
       {modal && (
-        <div style={s.overlay} onClick={closeModal}>
+        <div className="adm-modalbg" style={s.overlay} onClick={closeModal}>
           <div style={s.modal} onClick={(e) => e.stopPropagation()}>
             <div style={s.modalHeader}>
               <h2 style={s.modalTitle}>{modal === 'add' ? 'Add Service' : 'Edit Service'}</h2>
