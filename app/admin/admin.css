@@ -138,3 +138,13 @@ body:has(.adm-root) { margin: 0; background: #0a0a18; }
   /* 16px stops iPhones zooming in when a field is tapped */
   .adm-root input:not([type='checkbox']):not([type='radio']), .adm-root select, .adm-root textarea { font-size: 16px !important; }
 }
+
+/* Customer links: login screen and side menu (components/admin/CustomerLinks.jsx) */
+.adm-customer { margin-bottom: 24px; }
+.adm-customer h3 { margin: 0 0 10px; color: #c9c9d6; font-size: 14px; font-weight: 600; text-align: center; }
+.adm-customer div { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.adm-customer a { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 14px; border-radius: 10px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.14); color: #fff; font-size: 14px; font-weight: 600; text-decoration: none; }
+.adm-sidebar .adm-customer { margin: 16px 10px 4px; }
+.adm-sidebar .adm-customer h3 { text-align: left; font-size: 12px; }
+.adm-sidebar .adm-customer div { gap: 8px; }
+.adm-sidebar .adm-customer a { min-height: 44px; padding: 0 10px; gap: 7px; font-size: 12px; }

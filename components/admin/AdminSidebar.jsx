@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
+import CustomerLinks from '@/components/admin/CustomerLinks';
 
 const navItems = [
   { href: '/admin/dashboard', label: 'Dashboard', icon: '⊞', badge: null },
@@ -120,6 +121,8 @@ export default function AdminSidebar({ onLogout, userEmail, userName, userPhoto 
           <NavLink key={item.href} item={item} active={isActive(item.href)} />
         ))}
       </nav>
+
+      <CustomerLinks title="Show a customer" />
 
       {/* Website link */}
       <a href="/" target="_blank" rel="noreferrer" style={styles.viewSite}>
