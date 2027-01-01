@@ -110,7 +110,7 @@ export default function WhyUs() {
                     <div className="card-body">
                       <p className="card-tag">{p.tag}</p>
                       <h6>{p.title}</h6>
-                      <a href="/portfolio-gallery" className="rd-view-project">
+                      <a href="/portfolio-masonry" className="rd-view-project">
                         VIEW PROJECT →
                       </a>
                     </div>

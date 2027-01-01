@@ -11,12 +11,13 @@ import Reels from '@/components/home-redesign/Reels';
 import WhyUs from '@/components/home-redesign/WhyUs';
 import HowWeWork from '@/components/home-redesign/HowWeWork';
 import Stats from '@/components/home-redesign/Stats';
+import Pricing from '@/components/home-redesign/Pricing';
 import Testimonials from '@/components/home-redesign/Testimonials';
 import CTABanner from '@/components/home-redesign/CTABanner';
 import Footer from '@/components/home-redesign/Footer';
 
 export const metadata = {
-  title: 'CreativeMind IT Solutions',
+  title: { absolute: 'Website, App and Branding Company in Pune | Creative Mind IT Solutions' },
   description: 'Transforming Ideas Into Digital Experiences',
   icons: {
     icon: '/assets/imgs/favicon.ico',
@@ -47,6 +48,7 @@ export default function Home() {
         <Hero />
         <Brands />
         <Services />
+        <Pricing />
         <BestWork />
         <Reels />
         <WhyUs />

@@ -287,7 +287,7 @@ export default function BrandingPage() {
               <div>
                 <h3 style={S.capT}>{c.t}</h3>
                 <p style={S.capD}>{c.d}</p>
-                <Link href="/page-contact" style={S.capLink}>Explore <span>→</span></Link>
+                <Link href="/portfolio-masonry" style={S.capLink} aria-label={`Explore our ${c.t} work`}>Explore <span>→</span></Link>
               </div>
             </div>
           ))}

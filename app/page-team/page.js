@@ -9,12 +9,14 @@ import Numbers from '@/components/page-services/Numbers';
 import Team from '@/components/home-modern-studio/Team';
 
 export const metadata = {
-  title: 'Our Team - CreativeMind IT Solutions',
+  title: 'Our Team',
+  description: 'Meet the people behind Creative Mind IT Solutions, Pune.',
   icons: {
     icon: '/assets/imgs/favicon.ico',
     shortcut: '/assets/imgs/favicon.ico',
     other: generateStylesheetObject([
       '/assets/css/plugins.css',
+      '/assets/css/style.css',
       '/assets/css/redesign.css',
     ]),
   },

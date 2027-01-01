@@ -37,8 +37,7 @@ function Intro2() {
                   </div>
                   <div className="accordion-info">
                     <p className="">
-                      Taken possession of my entire soul, like these sweet
-                      mornings of spring which i enjoy with my whole.
+                      We use AI tools to explore ideas and drafts faster. A designer finishes and checks every piece before it reaches you.
                     </p>
                   </div>
                 </div>
@@ -50,8 +49,7 @@ function Intro2() {
                   </div>
                   <div className="accordion-info">
                     <p className="">
-                      Taken possession of my entire soul, like these sweet
-                      mornings of spring which i enjoy with my whole.
+                      Design, development and marketing are handled together, so you explain your business once and deal with one team.
                     </p>
                   </div>
                 </div>
@@ -63,8 +61,7 @@ function Intro2() {
                   </div>
                   <div className="accordion-info">
                     <p className="">
-                      Taken possession of my entire soul, like these sweet
-                      mornings of spring which i enjoy with my whole.
+                      Logo, website, social media and print follow one identity, so customers recognise you wherever they see you.
                     </p>
                   </div>
                 </div>

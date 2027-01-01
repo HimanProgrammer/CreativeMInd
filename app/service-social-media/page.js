@@ -5,7 +5,7 @@ import Footer from '@/components/home-redesign/Footer';
 import SocialMediaPage from '@/components/service-social/SocialMediaPage';
 
 export const metadata = {
-  title: 'Social Media Marketing - CreativeMind IT Solutions',
+  title: 'Social Media Marketing in Pune',
   description: 'Grow your brand on social media with real, trackable results — views, followers, and content that converts.',
   icons: {
     icon: '/assets/imgs/favicon.ico',

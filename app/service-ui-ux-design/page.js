@@ -5,7 +5,7 @@ import Footer from '@/components/home-redesign/Footer';
 import UiUxPage from '@/components/service-uiux/UiUxPage';
 
 export const metadata = {
-  title: 'UI/UX Design - CreativeMind IT Solutions',
+  title: 'UI/UX Design Services in Pune',
   description: 'Beautiful, intuitive, user-centered design that turns visitors into customers.',
   icons: {
     icon: '/assets/imgs/favicon.ico',

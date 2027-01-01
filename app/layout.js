@@ -3,6 +3,7 @@ import './globals.css';
 import Script from 'next/script';
 import GlobalScrollReveal from '@/components/common/GlobalScrollReveal';
 import GoogleAnalytics from '@/components/common/GoogleAnalytics';
+import TalkBar from '@/components/common/TalkBar';
 import { SITE } from '@/lib/siteConfig';
 
 const SITE_URL = SITE.website.replace(/\/$/, '');
@@ -34,10 +35,14 @@ export const metadata = {
       'max-video-preview': -1,
     },
   },
-  alternates: { canonical: '/' },
+  // './' = each page's own address. A fixed '/' told Google that every page
+  // was a copy of the homepage, which keeps the others out of search.
+  alternates: { canonical: './' },
   openGraph: {
     type: 'website',
-    url: SITE_URL,
+    url: './',
+    locale: 'en_IN',
+    images: [{ url: '/assets/imgs/og-creative-mind.jpg', width: 1200, height: 630, alt: 'Creative Mind IT Solutions, Pune' }],
     siteName: 'CreativeMind IT Solutions',
     title: 'CreativeMind IT Solutions — Digital Products That Grow Your Business',
     description:
@@ -45,10 +50,34 @@ export const metadata = {
   },
   twitter: {
     card: 'summary_large_image',
+    images: ['/assets/imgs/og-creative-mind.jpg'],
     title: 'CreativeMind IT Solutions',
     description:
       'Websites, mobile apps, branding, SEO and social media marketing that grow your business.',
   },
+};
+
+// Tells Google who the business is, where it is and how to reach it.
+const BUSINESS = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfessionalService',
+  '@id': `${SITE_URL}/#business`,
+  name: 'Creative Mind IT Solutions',
+  url: `${SITE_URL}/`,
+  logo: `${SITE_URL}/assets/imgs/logo-dark.png`,
+  image: `${SITE_URL}/assets/imgs/og-creative-mind.jpg`,
+  telephone: SITE.phoneTel.replace('tel:', ''),
+  email: SITE.email,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: 'Goodwill Enclave, 25/301, Kalyani Nagar',
+    addressLocality: 'Pune',
+    addressRegion: 'Maharashtra',
+    postalCode: '411006',
+    addressCountry: 'IN',
+  },
+  areaServed: ['Pune', 'India'],
+  sameAs: [SITE.social.instagram, SITE.social.youtube],
 };
 
 export default function RootLayout({ children }) {
@@ -89,6 +118,11 @@ export default function RootLayout({ children }) {
       <body>
         <GlobalScrollReveal />
         {children}
+        <TalkBar />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(BUSINESS) }}
+        />
       </body>
     </html>
   );

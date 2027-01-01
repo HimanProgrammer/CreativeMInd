@@ -5,7 +5,7 @@ import Footer from '@/components/home-redesign/Footer';
 import AppDevPage from '@/components/service-appdev/AppDevPage';
 
 export const metadata = {
-  title: 'App Development - CreativeMind IT Solutions',
+  title: 'Mobile App Development in Pune',
   description: 'Native and cross-platform mobile apps that users love — built for iOS and Android.',
   icons: {
     icon: '/assets/imgs/favicon.ico',

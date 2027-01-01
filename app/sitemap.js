@@ -10,6 +10,7 @@ const ROUTES = [
   { path: '',                        priority: 1.0, changeFrequency: 'weekly' },
   { path: 'page-about',              priority: 0.8, changeFrequency: 'monthly' },
   { path: 'page-services',           priority: 0.9, changeFrequency: 'monthly' },
+  { path: 'pricing',                 priority: 0.9, changeFrequency: 'monthly' },
   { path: 'service-web-development', priority: 0.8, changeFrequency: 'monthly' },
   { path: 'service-app-development', priority: 0.8, changeFrequency: 'monthly' },
   { path: 'service-seo',             priority: 0.8, changeFrequency: 'monthly' },
@@ -29,7 +30,7 @@ export default async function sitemap() {
   const now = new Date();
 
   const pages = ROUTES.map((r) => ({
-    url: r.path ? `${base}/${r.path}` : `${base}/`,
+    url: r.path ? `${base}/${r.path}/` : `${base}/`,
     lastModified: now,
     changeFrequency: r.changeFrequency,
     priority: r.priority,
@@ -48,7 +49,7 @@ export default async function sitemap() {
   if (!slugs.size) STATIC_POSTS.forEach((p) => slugs.set(p.slug, null));
 
   const posts = [...slugs.entries()].map(([slug, date]) => ({
-    url: `${base}/blog-details?slug=${slug}`,
+    url: `${base}/blog-details/?slug=${slug}`,
     lastModified: date ? new Date(date) : now,
     changeFrequency: 'monthly',
     priority: 0.6,

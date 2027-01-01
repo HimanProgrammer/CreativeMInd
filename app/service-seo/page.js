@@ -5,7 +5,7 @@ import Footer from '@/components/home-redesign/Footer';
 import ServicePage from '@/components/service-generic/ServicePage';
 
 export const metadata = {
-  title: 'SEO Services - CreativeMind IT Solutions',
+  title: 'SEO Services in Pune',
   description: 'Rank higher, get found, and grow organic traffic with data-driven SEO that delivers real results.',
   icons: {
     icon: '/assets/imgs/favicon.ico',

@@ -418,7 +418,7 @@ export default function AppDevPage() {
 
       {/* STATS */}
       <section style={{ ...S.section, paddingTop: 20 }}>
-        <div style={S.statGrid} className="ad-grid4">
+        <div style={S.statGrid} className="ad-grid4 ad-stats">
           {STATS.map(s => (
             <div key={s.l} style={S.statCard}>
               <div style={S.statIcon}>{s.e}</div>
@@ -458,14 +458,16 @@ export default function AppDevPage() {
         .ad-btn:hover{transform:translateY(-3px)}
         @media(max-width:980px){
           .ad-hero{flex-direction:column}
-          .ad-grid4{grid-template-columns:1fr 1fr !important}
+          .ad-grid4{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
           .ad-grid3{grid-template-columns:1fr !important}
           .ad-process{flex-wrap:wrap;justify-content:center}
           .ad-process>div{width:45% !important}
-          .ad-apps{grid-template-columns:1fr 1fr 1fr !important}
+          .ad-apps{grid-template-columns:repeat(3,minmax(0,1fr)) !important}
         }
         @media(max-width:560px){
-          .ad-grid4,.ad-apps{grid-template-columns:1fr 1fr !important}
+          .ad-grid4,.ad-apps{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+          .ad-stats{gap:12px !important}
+          .ad-stats>div{flex-direction:column;align-items:flex-start !important;gap:10px !important;padding:16px !important}
           .ad-process>div{width:100% !important}
         }
         @media(prefers-reduced-motion:reduce){
@@ -598,7 +600,7 @@ const S = {
 
   cta: { position: 'relative', maxWidth: 1232, margin: '0 auto', borderRadius: 28, padding: '56px 48px', background: 'linear-gradient(120deg,#7c3aed,#a855f7 45%,#ec4899)', display: 'flex', alignItems: 'center', gap: 30, overflow: 'hidden', flexWrap: 'wrap' },
   ctaGlow: { position: 'absolute', top: -60, right: -40, width: 260, height: 260, borderRadius: '50%', background: 'rgba(255,255,255,0.18)', filter: 'blur(60px)' },
-  ctaLeft: { flex: 1, minWidth: 300, position: 'relative', zIndex: 1 },
+  ctaLeft: { flex: '1 1 300px', minWidth: 0, position: 'relative', zIndex: 1 },
   ctaPill: { display: 'inline-block', padding: '6px 14px', background: 'rgba(255,255,255,0.2)', color: '#fff', borderRadius: 20, fontSize: 12, fontWeight: 700, marginBottom: 16 },
   ctaH: { fontSize: 'clamp(26px,3.4vw,42px)', fontWeight: 900, color: '#fff', margin: '0 0 14px', letterSpacing: '-0.02em', lineHeight: 1.15 },
   ctaSub: { color: 'rgba(255,255,255,0.9)', fontSize: 15, lineHeight: 1.7, margin: '0 0 26px', maxWidth: 440 },

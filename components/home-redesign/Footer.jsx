@@ -9,7 +9,7 @@ export default function Footer() {
           {/* About */}
           <div className="col-lg-3 col-md-6">
             <div className="rd-footer-about">
-              <img src="/assets/imgs/logo-light-03.png" alt="CreativeMind" style={{ height: 120, width: 'auto', display: 'block', maxWidth: '100%' }} />
+              <img src="/assets/imgs/logo-light-03.png" alt="CreativeMind" className="rd-footer-logo" />
               <p>We build digital products that help businesses grow and succeed online.</p>
               <div className="rd-footer-social">
                 {[
@@ -42,7 +42,8 @@ export default function Footer() {
             <h6>Quick Links</h6>
             <ul className="rd-footer-links">
               <li><a href="/page-about">About Us</a></li>
-              <li><a href="/portfolio-gallery">Portfolio</a></li>
+              <li><a href="/pricing">Pricing</a></li>
+              <li><a href="/portfolio-masonry">Portfolio</a></li>
               <li><a href="/blog-grid-3column">Blog</a></li>
               <li><a href="/page-contact">Career</a></li>
               <li><a href="/page-FAQ">FAQs</a></li>
@@ -51,7 +52,7 @@ export default function Footer() {
           </div>
 
           {/* Contact Info */}
-          <div className="col-lg-2 col-md-6">
+          <div className="col-lg-3 col-md-6">
             <h6>Contact Info</h6>
             <div className="rd-footer-contact-item">
               <i className="fas fa-phone"></i>
@@ -67,15 +68,15 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Newsletter */}
-          <div className="col-lg-3 col-md-6">
-            <h6>Subscribe Newsletter</h6>
-            <p style={{ fontSize: 14, marginBottom: 16 }}>Get the latest updates and offers.</p>
-            <div className="rd-footer-newsletter">
-              <input type="email" placeholder="Enter your email" />
-              <button type="button">
-                <i className="fas fa-paper-plane"></i>
-              </button>
+          {/* Packages */}
+          <div className="col-lg-2 col-md-6">
+            <h6>Need a website?</h6>
+            <p style={{ fontSize: 14, marginBottom: 16 }}>Pick a package in under a minute, or ask us on WhatsApp.</p>
+            <div className="rd-footer-go">
+              <a href="/pricing">See packages</a>
+              <a href={`https://wa.me/${SITE.phoneTel.replace(/\D/g, '')}`} target="_blank" rel="noreferrer">
+                <i className="fab fa-whatsapp" aria-hidden="true"></i> WhatsApp
+              </a>
             </div>
           </div>
         </div>

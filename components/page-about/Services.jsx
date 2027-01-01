@@ -43,10 +43,8 @@ function Services() {
             <div key={i}
               onMouseEnter={() => setHovered(i)}
               onMouseLeave={() => setHovered(null)}
+              className="ab-line"
               style={{
-                display:'grid', gridTemplateColumns:'80px 1fr 1fr auto',
-                gap:32, alignItems:'center',
-                padding:'36px 32px',
                 borderRadius:16,
                 marginBottom:8,
                 background: hovered===i ? '#fff' : 'transparent',

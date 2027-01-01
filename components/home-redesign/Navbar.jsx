@@ -32,6 +32,7 @@ export default function Navbar() {
       { href: '/service-ui-ux-design', label: 'UI/UX Design' },
       { href: '/service-branding', label: 'Branding & Identity' },
     ]},
+    { href: '/pricing', label: 'PRICING' },
     { href: '/portfolio-masonry', label: 'PORTFOLIO' },
     { href: '/blog-grid-3column', label: 'BLOG' },
     { href: '/page-contact', label: 'CONTACT' },

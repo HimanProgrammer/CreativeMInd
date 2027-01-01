@@ -5,7 +5,7 @@ import Footer from '@/components/home-redesign/Footer';
 import BrandingPage from '@/components/service-branding/BrandingPage';
 
 export const metadata = {
-  title: 'Branding & Identity - CreativeMind IT Solutions',
+  title: 'Logo Design and Branding in Pune',
   description: 'Build a brand that stands out, earns trust, and turns customers into loyal fans.',
   icons: {
     icon: '/assets/imgs/favicon.ico',

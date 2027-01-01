@@ -7,7 +7,8 @@ import Header from '@/components/blog-grid-3column/Header';
 import Blogs from '@/components/blog-grid-3column/Blogs';
 
 export const metadata = {
-  title: 'Blog - CreativeMind IT Solutions',
+  title: 'Blog: Website, SEO and Marketing Tips',
+  description: 'Practical tips on websites, SEO, branding and social media for small businesses.',
   icons: {
     icon: '/assets/imgs/favicon.ico',
     shortcut: '/assets/imgs/favicon.ico',
